@@ -1,14 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { setBillingCycle, setEditingPlan, updatePlanStatus, fetchPlans, fetchFeatures, addFeature, deleteFeature, addPlan, updatePlan } from '../redux/slices/subscriptionsSlice';
-import { Check, X, Plus, Edit2, Star, ChevronDown, Activity, CreditCard, Sparkles, Zap, TrendingUp, Layers, Package } from 'lucide-react';
+import { Check, X, Plus, Edit2, Star, ChevronDown, Activity, CreditCard, Sparkles, Zap, TrendingUp, Layers, Package, Search, Trash2, ListChecks } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Modal from '../components/ui/Modal';
 import TableBadge from '../components/ui/TableBadge';
 import TablePrice from '../components/ui/TablePrice';
 import { TABLE_PRICE_EMPHASIS } from '../components/ui/tableBadges';
 import Switch from '../components/ui/Switch';
-import Select from '../components/ui/Select';
 import { apBtnAction, apBtnSecondary } from '../adminPanelTw';
 
 const TIER_STYLES = {
@@ -37,6 +36,29 @@ const getTierStyle = (plan) => {
   if (plan.name?.includes('Standard')) return TIER_STYLES.standard;
   return TIER_STYLES.basic;
 };
+
+const PLAN_LABEL = 'mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400';
+const PLAN_INPUT =
+  'w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 font-sans text-md font-medium text-slate-800 outline-none transition-all placeholder:font-normal placeholder:text-slate-400 focus:border-primary focus:ring-1 focus:ring-primary/20';
+
+function PlanModalSection({ eyebrow, title, icon: Icon, children }) {
+  return (
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="flex items-center gap-3 border-b border-slate-100 bg-slate-50/60 px-4 py-3">
+        {Icon && (
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F0F7F4] text-primary ring-1 ring-primary/10">
+            <Icon size={15} strokeWidth={1.75} />
+          </span>
+        )}
+        <div className="min-w-0">
+          {eyebrow && <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{eyebrow}</p>}
+          <p className="text-md font-bold text-slate-900">{title}</p>
+        </div>
+      </div>
+      <div className="p-4">{children}</div>
+    </div>
+  );
+}
 
 const PlanCard = ({ plan, billingCycle, dispatch, openEdit, isTopUp }) => {
   const tier = getTierStyle(plan);
@@ -202,6 +224,7 @@ export default function SubscriptionPlans() {
   const [planModal, setPlanModal] = useState(false);
   const [featureModal, setFeatureModal] = useState(false);
   const [newFeatureName, setNewFeatureName] = useState('');
+  const [featureSearch, setFeatureSearch] = useState('');
   const [editPlan, setEditPlan] = useState(null);
   const [planType, setPlanType] = useState('');
   const [selectedFeatures, setSelectedFeatures] = useState([]);
@@ -337,11 +360,39 @@ export default function SubscriptionPlans() {
     }
   };
 
-  const planTypeOptions = [
-    { value: '', label: 'Select Plan Type' },
-    { value: 'regular', label: 'Regular' },
-    { value: 'topup', label: 'Top-up' },
-  ];
+  const filteredFeatures = features.filter((f) =>
+    f.name.toLowerCase().includes(featureSearch.toLowerCase())
+  );
+
+  const handleAddFeature = () => {
+    const name = newFeatureName.trim();
+    if (!name) return;
+    toast.promise(dispatch(addFeature(name)).unwrap(), {
+      loading: 'Adding feature…',
+      success: 'Feature added',
+      error: (err) => err || 'Failed to add feature',
+    });
+    setNewFeatureName('');
+  };
+
+  const handleDeleteFeature = (id) => {
+    toast.promise(dispatch(deleteFeature(id)).unwrap(), {
+      loading: 'Removing feature…',
+      success: 'Feature removed',
+      error: (err) => err || 'Failed to delete feature',
+    });
+  };
+
+  const closeFeatureModal = () => {
+    setFeatureModal(false);
+    setNewFeatureName('');
+    setFeatureSearch('');
+  };
+
+  const closePlanModal = () => {
+    setPlanModal(false);
+    setFeatureDropdownOpen(false);
+  };
 
   const displayedPlans = planSection === 'tiers' ? regularPlans : topUpPlans;
   const maxRevenue = Math.max(...plans.map(p => p.totalRevenue || 0), 1);
@@ -594,81 +645,162 @@ export default function SubscriptionPlans() {
       {/* Edit/Add Plan Modal */}
       <Modal
         isOpen={planModal}
-        onClose={() => setPlanModal(false)}
-        title={editPlan ? 'Edit subscription plan' : 'Add subscription plan'}
-        size="md"
+        onClose={closePlanModal}
+        title={editPlan ? 'Edit plan' : 'New plan'}
+        size="lg"
       >
-        <div className="space-y-5 pt-2">
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <div className="col-span-1 sm:col-span-2">
-              <label className="mb-2 block text-md font-semibold text-slate-500">Plan type</label>
-              <Select
-                value={planType}
-                options={planTypeOptions}
-                onChange={(e) => setPlanType(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-md font-semibold tracking-wider outline-none transition-all"
-              />
-            </div>
-
-            {planType && (
-              <>
-                <div className="col-span-1 sm:col-span-2">
-                  <label className="mb-2 block text-md font-semibold text-slate-500">Plan name</label>
-                  <input
-                    id="plan-name"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-md outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/20"
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="e.g. Pro Business"
-                  />
+        <div className="space-y-5 font-sans">
+          {/* Hero */}
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="h-1 bg-gradient-to-r from-primary via-[#034432] to-[#C5A880]" />
+            <div className="flex flex-col gap-4 bg-gradient-to-br from-primary via-[#034432] to-[#012319] px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-[#F3EDE2]">
+                  <Package size={20} strokeWidth={1.75} />
                 </div>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-white/60">Pricing studio</p>
+                  <h3 className="text-md font-bold text-white">
+                    {editPlan ? `Editing ${editPlan.name || 'plan'}` : 'Create subscription plan'}
+                  </h3>
+                  <p className="mt-1 max-w-md text-md font-medium text-white/70">
+                    {planType === 'topup'
+                      ? 'One-time boost pack for extra property postings.'
+                      : planType === 'regular'
+                        ? 'Recurring membership tier with monthly and annual billing.'
+                        : 'Choose a plan type to configure pricing and benefits.'}
+                  </p>
+                </div>
+              </div>
+              {planType && (
+                <span className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-[#F3EDE2]">
+                  {planType === 'topup' ? <Zap size={12} /> : <Layers size={12} />}
+                  {planType === 'topup' ? 'Top-up pack' : 'Membership tier'}
+                </span>
+              )}
+            </div>
+          </div>
 
-                {planType === 'topup' && (
-                  <div>
-                    <label className="mb-2 block text-md font-semibold text-slate-500">Price (₹)</label>
+          {/* Plan type */}
+          <PlanModalSection eyebrow="Step 1" title="Plan type" icon={Layers}>
+            <div className="flex flex-wrap gap-2">
+              {[
+                { value: 'regular', label: 'Regular tier', desc: 'Monthly & annual', icon: CreditCard },
+                { value: 'topup', label: 'Top-up pack', desc: 'One-time boost', icon: Zap },
+              ].map((type) => {
+                const active = planType === type.value;
+                const TypeIcon = type.icon;
+                return (
+                  <button
+                    key={type.value}
+                    type="button"
+                    onClick={() => setPlanType(type.value)}
+                    className={`flex min-w-[140px] flex-1 flex-col items-start rounded-xl border px-4 py-3 text-left transition-all sm:max-w-[220px] ${
+                      active
+                        ? 'border-primary/30 bg-[#F0F7F4] shadow-sm ring-1 ring-primary/15'
+                        : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                    }`}
+                  >
+                    <span className={`mb-2 flex h-8 w-8 items-center justify-center rounded-lg ${active ? 'bg-primary text-white' : 'bg-slate-100 text-slate-500'}`}>
+                      <TypeIcon size={15} />
+                    </span>
+                    <span className={`text-md font-bold ${active ? 'text-primary' : 'text-slate-800'}`}>{type.label}</span>
+                    <span className="mt-0.5 text-md font-medium text-slate-500">{type.desc}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </PlanModalSection>
+
+          {planType && (
+            <>
+              <PlanModalSection eyebrow="Step 2" title="Plan details" icon={Sparkles}>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="sm:col-span-2">
+                    <label className={PLAN_LABEL} htmlFor="plan-name">Plan name</label>
+                    <input
+                      id="plan-name"
+                      className={PLAN_INPUT}
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      placeholder="e.g. Pro Business"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className={PLAN_LABEL} htmlFor="plan-property-highlight">Highlight tag</label>
+                    <input
+                      id="plan-property-highlight"
+                      className={PLAN_INPUT}
+                      type="text"
+                      value={formData.highlightTag}
+                      onChange={(e) => setFormData({ ...formData, highlightTag: e.target.value })}
+                      placeholder="e.g. Best value · Most popular"
+                    />
+                  </div>
+                </div>
+              </PlanModalSection>
+
+              <PlanModalSection eyebrow="Step 3" title="Pricing" icon={CreditCard}>
+                {planType === 'topup' ? (
+                  <div className="max-w-xs">
+                    <label className={PLAN_LABEL} htmlFor="plan-monthly-price">Price (₹)</label>
                     <input
                       id="plan-monthly-price"
-                      className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-md outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/20"
+                      className={PLAN_INPUT}
                       type="number"
                       value={formData.monthlyPrice}
                       onChange={(e) => setFormData({ ...formData, monthlyPrice: Number(e.target.value) })}
                       placeholder="2499"
                     />
                   </div>
-                )}
-                {planType !== 'topup' && (
-                  <div>
-                    <label className="mb-2 block text-md font-semibold text-slate-500">Monthly price (₹)</label>
-                    <input
-                      id="plan-monthly-price"
-                      className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-md outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/20"
-                      type="number"
-                      value={formData.monthlyPrice}
-                      onChange={(e) => setFormData({ ...formData, monthlyPrice: Number(e.target.value) })}
-                      placeholder="2499"
-                    />
-                  </div>
-                )}
-                {planType !== 'topup' && (
-                  <div>
-                    <label className="mb-2 block text-md font-semibold text-slate-500">Annual price (₹)</label>
-                    <input
-                      id="plan-annual-price"
-                      className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-md outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/20"
-                      type="number"
-                      value={formData.annualPrice}
-                      onChange={(e) => setFormData({ ...formData, annualPrice: Number(e.target.value) })}
-                      placeholder="24999"
-                    />
-                  </div>
-                )}
-                {planType !== 'topup' && (
-                  <div className="col-span-1 grid grid-cols-2 gap-4 sm:col-span-2">
+                ) : (
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <label className="mb-2 block text-md font-semibold text-slate-500">Monthly limit</label>
+                      <label className={PLAN_LABEL} htmlFor="plan-monthly-price-reg">Monthly price (₹)</label>
+                      <input
+                        id="plan-monthly-price-reg"
+                        className={PLAN_INPUT}
+                        type="number"
+                        value={formData.monthlyPrice}
+                        onChange={(e) => setFormData({ ...formData, monthlyPrice: Number(e.target.value) })}
+                        placeholder="2499"
+                      />
+                    </div>
+                    <div>
+                      <label className={PLAN_LABEL} htmlFor="plan-annual-price">Annual price (₹)</label>
+                      <input
+                        id="plan-annual-price"
+                        className={PLAN_INPUT}
+                        type="number"
+                        value={formData.annualPrice}
+                        onChange={(e) => setFormData({ ...formData, annualPrice: Number(e.target.value) })}
+                        placeholder="24999"
+                      />
+                    </div>
+                  </div>
+                )}
+              </PlanModalSection>
+
+              <PlanModalSection eyebrow="Step 4" title="Posting limits" icon={Activity}>
+                {planType === 'topup' ? (
+                  <div className="max-w-xs">
+                    <label className={PLAN_LABEL} htmlFor="plan-topup-limit">Boost postings</label>
+                    <input
+                      id="plan-topup-limit"
+                      className={PLAN_INPUT}
+                      type="number"
+                      value={formData.propertyLimit}
+                      onChange={(e) => setFormData({ ...formData, propertyLimit: Number(e.target.value) })}
+                      placeholder="e.g. 10"
+                    />
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className={PLAN_LABEL} htmlFor="plan-monthly-limit">Monthly limit</label>
                       <input
                         id="plan-monthly-limit"
-                        className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-md outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/20"
+                        className={PLAN_INPUT}
                         type="number"
                         value={formData.monthlyPropertyLimit}
                         onChange={(e) => setFormData({ ...formData, monthlyPropertyLimit: Number(e.target.value) })}
@@ -676,10 +808,10 @@ export default function SubscriptionPlans() {
                       />
                     </div>
                     <div>
-                      <label className="mb-2 block text-md font-semibold text-slate-500">Annual limit</label>
+                      <label className={PLAN_LABEL} htmlFor="plan-annual-limit">Annual limit</label>
                       <input
                         id="plan-annual-limit"
-                        className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-md outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/20"
+                        className={PLAN_INPUT}
                         type="number"
                         value={formData.annualPropertyLimit}
                         onChange={(e) => setFormData({ ...formData, annualPropertyLimit: Number(e.target.value) })}
@@ -688,61 +820,51 @@ export default function SubscriptionPlans() {
                     </div>
                   </div>
                 )}
+              </PlanModalSection>
 
-                {planType === 'topup' && (
-                  <div>
-                    <label className="mb-2 block text-md font-semibold text-slate-500">Limit</label>
-                    <input
-                      id="plan-monthly-limit"
-                      className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-md outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/20"
-                      type="number"
-                      value={formData.propertyLimit}
-                      onChange={(e) => setFormData({ ...formData, propertyLimit: Number(e.target.value) })}
-                      placeholder="e.g. 10"
-                    />
-                  </div>
-                )}
-
-                <div className="col-span-1 sm:col-span-2">
-                  <label className="mb-2 block text-md font-semibold text-slate-500">Highlight tag</label>
-                  <input
-                    id="plan-property-highlight"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-md outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/20"
-                    type="text"
-                    value={formData.highlightTag}
-                    onChange={(e) => setFormData({ ...formData, highlightTag: e.target.value })}
-                    placeholder="e.g. Best value"
-                  />
-                </div>
-              </>
-            )}
-          </div>
-
-          {planType && (
-            <>
-              <div className="relative" ref={featureDropdownRef}>
-                <label className="mb-2 block text-md font-semibold text-slate-500">Included features</label>
-                <div
-                  className="flex cursor-pointer items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-md outline-none transition-all focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/20"
+              <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm" ref={featureDropdownRef}>
+                <button
+                  type="button"
                   onClick={() => setFeatureDropdownOpen(!featureDropdownOpen)}
+                  className="flex w-full items-center justify-between gap-3 border-b border-slate-100 bg-slate-50/60 px-4 py-3 text-left transition-colors hover:bg-slate-50"
                 >
-                  <span className={selectedFeatures.length > 0 ? 'font-medium text-slate-900' : 'text-slate-400'}>
-                    {selectedFeatures.length > 0
-                      ? `${selectedFeatures.length} feature${selectedFeatures.length > 1 ? 's' : ''} selected`
-                      : 'Select features...'}
-                  </span>
-                  <ChevronDown size={16} className={`text-slate-400 transition-transform ${featureDropdownOpen ? 'rotate-180' : ''}`} />
-                </div>
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F0F7F4] text-primary ring-1 ring-primary/10">
+                      <ListChecks size={15} strokeWidth={1.75} />
+                    </span>
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Step 5</p>
+                      <p className="text-md font-bold text-slate-900">Plan features</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {selectedFeatures.length > 0 && (
+                      <span className="rounded-lg border border-primary/15 bg-[#F0F7F4] px-2.5 py-1 text-xs font-bold text-primary">
+                        {selectedFeatures.length} selected
+                      </span>
+                    )}
+                    <ChevronDown size={16} className={`text-slate-400 transition-transform ${featureDropdownOpen ? 'rotate-180' : ''}`} />
+                  </div>
+                </button>
 
                 {featureDropdownOpen && (
-                  <div className="absolute bottom-full z-50 mb-1 max-h-60 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg">
+                  <div className="max-h-56 overflow-y-auto border-b border-slate-100 custom-scrollbar">
                     {features.length === 0 ? (
-                      <div className="p-4 text-center text-md text-slate-500">No features found. Manage features to add some.</div>
+                      <div className="px-4 py-8 text-center">
+                        <p className="text-md font-bold text-slate-700">No features in catalog</p>
+                        <button
+                          type="button"
+                          onClick={() => { closePlanModal(); setFeatureModal(true); }}
+                          className="mt-2 text-md font-bold text-primary hover:underline"
+                        >
+                          Open feature library
+                        </button>
+                      </div>
                     ) : (
-                      <ul className="py-1">
-                        {features.map(f => {
+                      <ul className="divide-y divide-slate-100">
+                        {features.map((f) => {
                           const fId = f._id?.toString();
-                          const sf = selectedFeatures.find(item => {
+                          const sf = selectedFeatures.find((item) => {
                             const itemId = (item.featureId?._id || item.featureId || item._id || item).toString();
                             return itemId === fId;
                           });
@@ -750,32 +872,35 @@ export default function SubscriptionPlans() {
                           const isExcluded = sf && !isIncluded;
 
                           return (
-                            <li
-                              key={f._id}
-                              className="flex items-center justify-between px-4 py-2 transition-colors hover:bg-slate-50"
-                            >
-                              <span className={`text-md font-bold ${sf ? 'text-slate-900' : 'text-slate-500'}`}>
+                            <li key={f._id} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50/80">
+                              <span className={`min-w-0 flex-1 truncate text-sm font-bold ${sf ? 'text-slate-900' : 'text-slate-500'}`}>
                                 {f.name}
                               </span>
-                              <div className="flex items-center gap-4">
-                                <div
-                                  onClick={(e) => { e.stopPropagation(); handleFeatureState(f, 'included'); }}
-                                  className="flex cursor-pointer items-center gap-2"
+                              <div className="flex shrink-0 items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => handleFeatureState(f, 'included')}
+                                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-all ${
+                                    isIncluded
+                                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                      : 'border-slate-200 bg-white text-slate-400 hover:border-emerald-200 hover:text-emerald-600'
+                                  }`}
                                 >
-                                  <div className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded border transition-all ${isIncluded ? 'border-emerald-600 bg-emerald-500 text-white' : 'border-slate-300 bg-white'}`}>
-                                    {isIncluded && <Check size={12} strokeWidth={4} />}
-                                  </div>
-                                  <span className={`text-md font-bold uppercase tracking-tighter ${isIncluded ? 'text-emerald-600' : 'text-slate-400'}`}>Inc</span>
-                                </div>
-                                <div
-                                  onClick={(e) => { e.stopPropagation(); handleFeatureState(f, 'excluded'); }}
-                                  className="flex cursor-pointer items-center gap-2"
+                                  <Check size={12} strokeWidth={3} />
+                                  Included
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleFeatureState(f, 'excluded')}
+                                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-all ${
+                                    isExcluded
+                                      ? 'border-rose-200 bg-rose-50 text-rose-700'
+                                      : 'border-slate-200 bg-white text-slate-400 hover:border-rose-200 hover:text-rose-600'
+                                  }`}
                                 >
-                                  <div className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded border transition-all ${isExcluded ? 'border-rose-600 bg-rose-500 text-white' : 'border-slate-300 bg-white'}`}>
-                                    {isExcluded && <X size={12} strokeWidth={4} />}
-                                  </div>
-                                  <span className={`text-md font-bold uppercase tracking-tighter ${isExcluded ? 'text-rose-600' : 'text-slate-400'}`}>Exc</span>
-                                </div>
+                                  <X size={12} strokeWidth={3} />
+                                  Excluded
+                                </button>
                               </div>
                             </li>
                           );
@@ -786,33 +911,38 @@ export default function SubscriptionPlans() {
                 )}
 
                 {selectedFeatures.length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {selectedFeatures.map(sf => {
+                  <div className="flex flex-wrap gap-2 p-4">
+                    {selectedFeatures.map((sf) => {
                       const isIncluded = sf && sf.isIncluded !== false;
                       const featureId = sf.featureId?._id || sf.featureId || sf._id || sf;
-                      const masterFeature = features.find(f => f._id === featureId);
-                      const displayName = masterFeature?.name || sf.name || 'Unknown Feature';
+                      const masterFeature = features.find((f) => f._id === featureId);
+                      const displayName = masterFeature?.name || sf.name || 'Unknown feature';
 
                       return (
                         <span
                           key={featureId}
-                          className={`inline-flex items-center rounded-full border px-3 py-1.5 text-md font-bold shadow-sm transition-all ${isIncluded ? 'border-slate-200 bg-slate-50 text-slate-700' : 'border-rose-100 bg-rose-50 text-rose-700'}`}
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-md font-bold ${
+                            isIncluded
+                              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                              : 'border-rose-200 bg-rose-50 text-rose-800'
+                          }`}
                         >
-                          {isIncluded ? <Check size={10} className="mr-1.5 text-emerald-500" strokeWidth={4} /> : <X size={10} className="mr-1.5 text-rose-500" strokeWidth={4} />}
+                          {isIncluded ? <Check size={11} strokeWidth={3} /> : <X size={11} strokeWidth={3} />}
                           {displayName}
                           <button
                             type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
+                            onClick={() => {
                               if (masterFeature) {
                                 handleFeatureState(masterFeature, isIncluded ? 'included' : 'excluded');
                               } else {
-                                setSelectedFeatures(prev => prev.filter(p => (p.featureId?._id || p.featureId || p) !== featureId));
+                                setSelectedFeatures((prev) =>
+                                  prev.filter((p) => (p.featureId?._id || p.featureId || p) !== featureId)
+                                );
                               }
                             }}
-                            className="ml-2 rounded-full p-0.5 text-slate-400 opacity-60 transition-colors hover:bg-rose-50 hover:text-rose-500"
+                            className="rounded-full p-0.5 opacity-60 transition-opacity hover:opacity-100"
                           >
-                            <X size={14} strokeWidth={3} />
+                            <X size={13} strokeWidth={3} />
                           </button>
                         </span>
                       );
@@ -821,12 +951,12 @@ export default function SubscriptionPlans() {
                 )}
               </div>
 
-              <div className="flex justify-end gap-3 border-t border-slate-100 pt-6">
-                <button type="button" onClick={() => setPlanModal(false)} className={apBtnSecondary}>
+              <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
+                <button type="button" onClick={closePlanModal} className={apBtnSecondary}>
                   Cancel
                 </button>
                 <button type="button" onClick={handleSave} className={`${apBtnAction} px-6`}>
-                  {editPlan ? 'Update plan' : 'Add plan'}
+                  {editPlan ? 'Update plan' : 'Create plan'}
                 </button>
               </div>
             </>
@@ -837,103 +967,140 @@ export default function SubscriptionPlans() {
       {/* Manage Features Modal */}
       <Modal
         isOpen={featureModal}
-        onClose={() => setFeatureModal(false)}
-        title="Manage global features"
-        size="md"
+        onClose={closeFeatureModal}
+        title="Feature library"
+        size="lg"
       >
-        <div className="space-y-4 pt-2">
-          <p className="mb-2 text-md font-semibold text-slate-500">Create new feature</p>
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={newFeatureName}
-              onChange={(e) => setNewFeatureName(e.target.value)}
-              placeholder="e.g. 24/7 priority support..."
-              className="flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-md outline-none focus:border-primary focus:ring-1 focus:ring-primary/20"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && newFeatureName.trim()) {
-                  toast.promise(
-                    dispatch(addFeature(newFeatureName)).unwrap(),
-                    {
-                      loading: 'Adding feature...',
-                      success: 'Feature added successfully!',
-                      error: (err) => err || 'Failed to add feature',
-                    }
-                  );
-                  setNewFeatureName('');
-                }
-              }}
-            />
-            <button
-              type="button"
-              onClick={() => {
-                if (newFeatureName.trim()) {
-                  toast.promise(
-                    dispatch(addFeature(newFeatureName)).unwrap(),
-                    {
-                      loading: 'Adding feature...',
-                      success: 'Feature added successfully!',
-                      error: (err) => err || 'Failed to add feature',
-                    }
-                  );
-                  setNewFeatureName('');
-                }
-              }}
-              className={apBtnAction}
-            >
-              Add
-            </button>
+        <div className="space-y-5 font-sans">
+          {/* Hero */}
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="h-1 bg-gradient-to-r from-primary via-[#034432] to-[#C5A880]" />
+            <div className="flex flex-col gap-4 bg-gradient-to-br from-primary via-[#034432] to-[#012319] px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-[#F3EDE2]">
+                  <ListChecks size={20} strokeWidth={1.75} />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-white/60">Plan benefits</p>
+                  <h3 className="text-md font-bold text-white">Global feature catalog</h3>
+                  <p className="mt-1 max-w-md text-md font-medium text-white/70">
+                    Reusable perks you can attach to any subscription tier as included or excluded.
+                  </p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2 sm:w-[220px]">
+                <div className="rounded-xl border border-white/10 bg-white/10 px-3 py-2.5 text-center">
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-white/55">Total</p>
+                  <p className="mt-0.5 text-lg font-bold tabular-nums text-white">{features.length}</p>
+                </div>
+                <div className="rounded-xl border border-white/10 bg-white/10 px-3 py-2.5 text-center">
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-white/55">Showing</p>
+                  <p className="mt-0.5 text-lg font-bold tabular-nums text-white">{filteredFeatures.length}</p>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="mt-6 flex flex-col overflow-hidden rounded-xl border border-slate-200">
-            <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-3 text-md font-bold text-slate-600">
-              <span>Available features</span>
-              <span className="rounded-full bg-slate-200 px-2 py-0.5 text-md text-slate-700">{features.length}</span>
+          {/* Add feature */}
+          <div className="rounded-xl border border-slate-200 bg-[#F0F7F4]/40 p-4">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">New feature</p>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <div className="relative min-w-0 flex-1">
+                <Plus size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary" />
+                <input
+                  type="text"
+                  value={newFeatureName}
+                  onChange={(e) => setNewFeatureName(e.target.value)}
+                  placeholder="e.g. 24/7 priority support"
+                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-md font-medium text-slate-800 outline-none transition-all placeholder:font-normal placeholder:text-slate-400 focus:border-primary focus:ring-1 focus:ring-primary/20"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') handleAddFeature();
+                  }}
+                />
+              </div>
+              <button
+                type="button"
+                onClick={handleAddFeature}
+                disabled={!newFeatureName.trim()}
+                className={`${apBtnAction} shrink-0 disabled:cursor-not-allowed disabled:opacity-50`}
+              >
+                <Plus size={15} />
+                Add feature
+              </button>
             </div>
-            <div className="max-h-[300px] overflow-y-auto bg-white p-4">
+          </div>
+
+          {/* Search + list */}
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="flex flex-col gap-3 border-b border-slate-100 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-md font-bold text-slate-900">Available features</p>
+                <p className="text-md font-medium text-slate-500">Search or remove entries from the catalog</p>
+              </div>
+              <div className="relative w-full sm:max-w-xs">
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={featureSearch}
+                  onChange={(e) => setFeatureSearch(e.target.value)}
+                  placeholder="Search features…"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/80 py-2.5 pl-9 pr-4 text-md font-medium text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-primary focus:bg-white focus:ring-1 focus:ring-primary/20"
+                />
+              </div>
+            </div>
+
+            <div className="max-h-[320px] overflow-y-auto custom-scrollbar">
               {features.length === 0 ? (
-                <div className="flex flex-col items-center justify-center p-6 text-slate-400">
-                  <Star size={24} className="mb-2 opacity-20" />
-                  <span className="text-md font-medium">No features found</span>
-                  <span className="mt-1 text-md uppercase tracking-wider">Add one above</span>
+                <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
+                  <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F0F7F4] text-primary ring-1 ring-primary/10">
+                    <Star size={22} strokeWidth={1.75} />
+                  </div>
+                  <p className="text-md font-bold text-slate-800">No features yet</p>
+                  <p className="mt-1 max-w-xs text-md font-medium text-slate-500">
+                    Add your first benefit above — it will appear in plan editors instantly.
+                  </p>
                 </div>
-              ) : (
-                <div className="flex flex-wrap gap-2">
-                  {features.filter(f => f.name.toLowerCase().includes(newFeatureName.toLowerCase())).map(f => (
-                    <div key={f._id} className="group flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 shadow-sm transition-all hover:border-slate-300 hover:bg-white">
-                      <span className="text-md font-bold text-slate-700">{f.name}</span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          toast.promise(
-                            dispatch(deleteFeature(f._id)).unwrap(),
-                            {
-                              loading: 'Deleting feature...',
-                              success: 'Feature deleted successfully!',
-                              error: (err) => err || 'Failed to delete feature',
-                            }
-                          );
-                        }}
-                        className="rounded-full p-0.5 text-slate-400 opacity-60 transition-colors hover:bg-rose-50 hover:text-rose-500"
-                        title="Delete feature"
-                      >
-                        <X size={14} strokeWidth={3} />
-                      </button>
-                    </div>
-                  ))}
-                  {newFeatureName.trim() && features.filter(f => f.name.toLowerCase().includes(newFeatureName.toLowerCase())).length === 0 && (
-                    <div className="w-full p-4 text-center text-md italic text-slate-500">
-                      No existing feature matches &quot;{newFeatureName}&quot;. Press Add to create it.
-                    </div>
+              ) : filteredFeatures.length === 0 ? (
+                <div className="px-6 py-12 text-center">
+                  <p className="text-md font-bold text-slate-700">No matches for &quot;{featureSearch}&quot;</p>
+                  {newFeatureName.trim() && (
+                    <p className="mt-2 text-md font-medium text-slate-500">
+                      Use <span className="font-bold text-primary">Add feature</span> to create it.
+                    </p>
                   )}
                 </div>
+              ) : (
+                <ul className="divide-y divide-slate-100">
+                  {filteredFeatures.map((f, index) => (
+                    <li
+                      key={f._id}
+                      className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-slate-50/80"
+                    >
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F0F7F4] text-xs font-bold tabular-nums text-primary ring-1 ring-primary/10">
+                        {index + 1}
+                      </span>
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100">
+                        <Check size={14} strokeWidth={2.5} />
+                      </div>
+                      <p className="min-w-0 flex-1 truncate text-md font-bold text-slate-800">{f.name}</p>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteFeature(f._id)}
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-transparent text-slate-400 opacity-0 transition-all hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 group-hover:opacity-100"
+                        title="Remove feature"
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
           </div>
 
-          <div className="mt-4 flex justify-end border-t border-slate-100 pt-4">
-            <button type="button" onClick={() => setFeatureModal(false)} className={`${apBtnAction} px-5 py-2.5`}>
-              Done
+          <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
+            <button type="button" onClick={closeFeatureModal} className={apBtnSecondary}>
+              Close
             </button>
           </div>
         </div>

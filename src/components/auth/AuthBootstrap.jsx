@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { fetchMe } from '../../redux/slices/authSlice';
 
 /**
- * Loads /auth/me on layout mount so every screen has fresh profile + permissions.
+ * Loads /auth/me on layout mount so every screen has a fresh profile.
  */
 export default function AuthBootstrap({ children }) {
   const dispatch = useDispatch();

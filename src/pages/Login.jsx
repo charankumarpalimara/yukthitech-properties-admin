@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { sendOtp, verifyOtp, clearError } from '../redux/slices/authSlice';
 import { requestNotificationPermission } from '../service/firebaseNotifications';
-import { getDefaultHomePath } from '../utils/authPermissions';
 import AdminLoginScreen from '../components/auth/AdminLoginScreen';
 import toast from 'react-hot-toast';
 
@@ -28,7 +27,7 @@ export default function Login() {
   useEffect(() => {
     if (user) {
       requestNotificationPermission();
-      navigate(getDefaultHomePath(user));
+      navigate('/');
     }
   }, [user, navigate]);
 
@@ -63,7 +62,7 @@ export default function Login() {
     const result = await dispatch(verifyOtp({ mobile, otp }));
     if (!result.error) {
       toast.success('Logged in successfully!');
-      navigate(getDefaultHomePath(result.payload));
+      navigate('/');
     }
   };
 

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { Search, Download, AlertCircle, Users, ShieldCheck, CheckCircle, Shield, Eye, Clock } from 'lucide-react';
+import { Search, Download, AlertCircle, Users, ShieldCheck, CheckCircle, Shield, Eye, Clock, Crown, ChevronRight, Calendar, CreditCard } from 'lucide-react';
 import Select from '../components/ui/Select';
 import DataTable from '../components/ui/DataTable';
 import TableBadge from '../components/ui/TableBadge';
@@ -19,6 +19,9 @@ const selectFieldClass =
   '!bg-white !border-slate-200 hover:!border-slate-300 !rounded-xl focus:!ring-4 focus:!ring-primary/5 focus:!border-primary/20 transition-all !py-2.5 !text-md !font-medium !shadow-sm cursor-pointer';
 
 const selectLabelClass = '!font-semibold !text-slate-500';
+
+const FILTER_INPUT =
+  'w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 font-sans text-md font-medium text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-primary focus:ring-1 focus:ring-primary/20';
 
 const KPI_THEME = {
   total: { icon: Users, style: 'bg-[#F0F7F4] text-primary ring-primary/15' },
@@ -39,26 +42,94 @@ function KpiTile({ label, value, themeKey }) {
   );
 }
 
-function SidebarPanel({ eyebrow, title, count, countTone = 'slate', icon: Icon, iconTone, children, footer }) {
-  const countStyles = {
-    rose: 'bg-rose-100 text-rose-700',
-    slate: 'bg-slate-200 text-slate-700',
-  };
+function daysUntil(dateStr) {
+  if (!dateStr) return null;
+  const end = new Date(dateStr);
+  const now = new Date();
+  end.setHours(0, 0, 0, 0);
+  now.setHours(0, 0, 0, 0);
+  return Math.ceil((end - now) / (1000 * 60 * 60 * 24));
+}
+
+function SubscriberMiniCard({ subscriber, variant = 'expiring', onView }) {
+  const initials = subscriber.user?.name?.substring(0, 1)?.toUpperCase() || 'U';
+  const daysLeft = daysUntil(subscriber.endDate);
+  const isExpiring = variant === 'expiring';
+
+  return (
+    <div
+      className={`group flex items-center gap-3 rounded-xl border p-3 transition-all ${
+        isExpiring
+          ? 'border-rose-100 bg-rose-50/40 hover:border-rose-200 hover:bg-rose-50/70'
+          : 'border-slate-200 bg-slate-50/50 hover:border-slate-300 hover:bg-white'
+      }`}
+    >
+      <div
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-md font-bold uppercase ${
+          isExpiring ? 'bg-white text-rose-600 ring-1 ring-rose-100' : 'bg-white text-slate-600 ring-1 ring-slate-200'
+        }`}
+      >
+        {initials}
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-md font-bold text-slate-900">{subscriber.user?.name || 'Unknown'}</p>
+        <p className="mt-0.5 truncate text-md font-medium text-slate-500">{subscriber.plan?.name || 'No plan'}</p>
+        <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-slate-400">
+          <Calendar size={11} />
+          {isExpiring
+            ? `Ends ${new Date(subscriber.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`
+            : `Expired ${new Date(subscriber.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`}
+        </p>
+      </div>
+      {isExpiring && daysLeft != null && daysLeft >= 0 && (
+        <span className="shrink-0 rounded-lg border border-rose-200 bg-white px-2 py-1 text-xs font-bold tabular-nums text-rose-700">
+          {daysLeft === 0 ? 'Today' : `${daysLeft}d`}
+        </span>
+      )}
+      <button
+        type="button"
+        onClick={onView}
+        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all ${
+          isExpiring
+            ? 'border-rose-200 bg-white text-rose-600 hover:bg-rose-600 hover:text-white'
+            : 'border-slate-200 bg-white text-slate-500 hover:border-primary/30 hover:bg-[#F0F7F4] hover:text-primary'
+        }`}
+        title="View subscriber"
+      >
+        <ChevronRight size={16} />
+      </button>
+    </div>
+  );
+}
+
+function InsightPanel({ variant, eyebrow, title, count, icon: Icon, children, footer }) {
+  const isAlert = variant === 'alert';
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className={`flex items-center justify-between border-b border-slate-100 px-5 py-4 ${countTone === 'rose' ? 'bg-rose-50/40' : 'bg-slate-50/60'}`}>
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{eyebrow}</p>
-          <h3 className="flex items-center gap-2 text-md font-bold text-slate-800">
-            {Icon && <Icon size={16} className={iconTone} />}
-            {title}
-          </h3>
+      <div className={`h-1 bg-gradient-to-r ${isAlert ? 'from-rose-500 via-rose-400 to-amber-400' : 'from-slate-400 via-slate-300 to-slate-200'}`} />
+      <div className={`flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 ${isAlert ? 'bg-rose-50/50' : 'bg-slate-50/60'}`}>
+        <div className="flex items-center gap-3 min-w-0">
+          <span
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ${
+              isAlert ? 'bg-white text-rose-600 ring-rose-100' : 'bg-white text-slate-600 ring-slate-200'
+            }`}
+          >
+            <Icon size={18} strokeWidth={1.75} />
+          </span>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{eyebrow}</p>
+            <h3 className="truncate text-md font-bold text-slate-900">{title}</h3>
+          </div>
         </div>
-        <span className={`min-w-[1.5rem] rounded-full px-2 py-0.5 text-center text-md font-semibold tabular-nums ${countStyles[countTone]}`}>
+        <span
+          className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-bold tabular-nums ${
+            isAlert ? 'border border-rose-200 bg-white text-rose-700' : 'border border-slate-200 bg-white text-slate-600'
+          }`}
+        >
           {count}
         </span>
       </div>
-      {children}
+      <div className="p-3">{children}</div>
       {footer}
     </div>
   );
@@ -254,37 +325,50 @@ export default function Subscribers() {
   ];
 
   return (
-    <div className="space-y-6 pb-20">
-      {/* Header */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="h-1 bg-gradient-to-r from-primary via-[#034432] to-[#C5A880]" />
-        <div className="flex flex-col gap-4 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Subscriptions</p>
-            <h1 className="text-xl font-bold text-slate-900">Active subscribers</h1>
-            <p className="mt-1 text-md font-medium text-slate-500">
-              Monitor subscription lifecycles and revenue
-              {totalCount > 0 && (
-                <span className="ml-1 font-semibold text-primary">· {totalCount.toLocaleString()} total</span>
+    <div className="space-y-6 pb-20 font-sans">
+      {/* Hero header */}
+      <section className="relative overflow-hidden rounded-2xl border border-[#034432]/30 bg-gradient-to-br from-[#012319] via-[#023526] to-[#034432] text-white shadow-sm">
+        <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-[#C5A880]/10 blur-3xl" />
+        <div className="pointer-events-none absolute bottom-0 left-1/3 h-32 w-32 rounded-full bg-white/5 blur-2xl" />
+
+        <div className="relative px-6 py-7 sm:px-8">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-xl">
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#C5A880]/30 bg-[#C5A880]/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-[#F3EDE2]">
+                <Crown size={12} className="text-[#C5A880]" />
+                Subscription desk
+              </div>
+              <h1 className="text-2xl font-bold tracking-tight sm:text-[1.65rem]">Active subscribers</h1>
+              <p className="mt-2 text-md font-medium text-white/70">
+                Track plan lifecycles, renewals, and churn across your membership base.
+                {totalCount > 0 && (
+                  <span className="ml-1 font-semibold text-[#F3EDE2]">· {totalCount.toLocaleString()} on file</span>
+                )}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {(expiringSoonPagination?.total || 0) > 0 && (
+                <span className="inline-flex items-center gap-2 rounded-xl border border-rose-300/30 bg-rose-500/15 px-3.5 py-2 text-md font-bold text-rose-100">
+                  <AlertCircle size={15} className="text-rose-300" />
+                  <span className="tabular-nums">{expiringSoonPagination.total}</span>
+                  expiring soon
+                </span>
               )}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {(expiringSoonPagination?.total || 0) > 0 && (
-              <span className="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-md font-semibold text-rose-800">
-                <AlertCircle size={15} className="shrink-0 text-rose-600" />
-                <span className="tabular-nums">{expiringSoonPagination.total}</span> expiring soon
-              </span>
-            )}
-            <button type="button" onClick={handleExport} className={`${apBtnAction} shrink-0`}>
-              <Download size={16} />
-              Export CSV
-            </button>
+              <button
+                type="button"
+                onClick={handleExport}
+                className={`${apBtnAction} shrink-0 rounded-xl !bg-[#C5A880] !text-[#012319] hover:!bg-[#DBC9A7]`}
+              >
+                <Download size={16} />
+                Export CSV
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* KPIs */}
+      {/* KPIs — unchanged */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <KpiTile label="Total subscribers" value={totalCount} themeKey="total" />
         <KpiTile label="Active plans" value={subscriberCounts?.active || 0} themeKey="active" />
@@ -292,18 +376,30 @@ export default function Subscribers() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Main table */}
+        {/* Main table shell + filters */}
         <div className="lg:col-span-8">
           <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="border-b border-slate-100 px-5 py-5">
+            <div className="border-b border-slate-100 bg-slate-50/40 px-5 py-4">
+              <div className="mb-4 flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F0F7F4] text-primary ring-1 ring-primary/10">
+                  <CreditCard size={15} strokeWidth={1.75} />
+                </span>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Directory</p>
+                  <p className="text-md font-bold text-slate-900">Subscriber records</p>
+                </div>
+              </div>
+
               <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                 <div className="min-w-0 flex-1 max-w-lg">
-                  <label className="mb-2 block text-md font-semibold text-slate-500">Search subscribers</label>
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    Search
+                  </label>
                   <div className="flex gap-2">
                     <div className="relative min-w-0 flex-1">
-                      <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                      <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                       <input
-                        className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-4 text-md outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/20"
+                        className={FILTER_INPUT}
                         placeholder="Name, email, or plan…"
                         value={searchDraft}
                         onChange={e => setSearchDraft(e.target.value)}
@@ -353,7 +449,8 @@ export default function Subscribers() {
             </div>
 
             {isTableRefreshing && (
-              <div className="border-b border-slate-100 bg-primary/5 px-5 py-2 text-md font-semibold text-primary">
+              <div className="flex items-center gap-2 border-b border-primary/10 bg-[#F0F7F4] px-5 py-2.5 text-md font-semibold text-primary">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
                 Refreshing subscribers…
               </div>
             )}
@@ -380,18 +477,17 @@ export default function Subscribers() {
           </div>
         </div>
 
-        {/* Sidebar */}
-        <div className="space-y-6 lg:col-span-4">
-          <SidebarPanel
+        {/* Sidebar insights */}
+        <div className="space-y-5 lg:col-span-4">
+          <InsightPanel
+            variant="alert"
             eyebrow="Renewal alert"
             title="Expiring soon"
             count={expiringSoonPagination?.total || 0}
-            countTone="rose"
             icon={Clock}
-            iconTone="text-rose-600"
             footer={
               (expiringSoonPagination?.pages || 1) > 1 ? (
-                <div className="border-t border-slate-100 bg-slate-50/50 px-4 py-2">
+                <div className="border-t border-slate-100 bg-slate-50/50 px-3 py-2">
                   <Pagination
                     currentPage={expiringPage}
                     totalPages={expiringSoonPagination.pages || 1}
@@ -403,41 +499,35 @@ export default function Subscribers() {
               ) : null
             }
           >
-            <div className="divide-y divide-slate-100">
-              {expiringSoon.length === 0 ? (
-                <p className="p-8 text-center text-md font-medium text-slate-400">No expiring subscriptions</p>
-              ) : (
-                expiringSoon.map(s => (
-                  <div key={s._id} className="flex items-center justify-between gap-3 p-4 transition-colors hover:bg-rose-50/50">
-                    <div className="min-w-0">
-                      <p className="truncate text-md font-semibold text-slate-800">{s.user?.name}</p>
-                      <p className="mt-0.5 text-md font-medium text-slate-500">
-                        {s.plan?.name} · {new Date(s.endDate).toLocaleDateString()}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/subscribers/${s.user?._id}`)}
-                      className="shrink-0 rounded-lg bg-rose-600 px-3 py-1.5 text-md font-semibold text-white transition-colors hover:bg-rose-700"
-                    >
-                      View
-                    </button>
-                  </div>
-                ))
-              )}
-            </div>
-          </SidebarPanel>
+            {expiringSoon.length === 0 ? (
+              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-rose-200 bg-rose-50/30 px-4 py-10 text-center">
+                <CheckCircle size={22} className="mb-2 text-emerald-500" />
+                <p className="text-md font-bold text-slate-700">All clear</p>
+                <p className="mt-1 text-md font-medium text-slate-500">No subscriptions expiring in the near term.</p>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {expiringSoon.map(s => (
+                  <SubscriberMiniCard
+                    key={s._id}
+                    subscriber={s}
+                    variant="expiring"
+                    onView={() => navigate(`/subscribers/${s.user?._id}`)}
+                  />
+                ))}
+              </div>
+            )}
+          </InsightPanel>
 
-          <SidebarPanel
+          <InsightPanel
+            variant="muted"
             eyebrow="Churn"
             title="Recently expired"
             count={expiredUsersPagination?.total || 0}
-            countTone="slate"
             icon={Shield}
-            iconTone="text-slate-600"
             footer={
               (expiredUsersPagination?.pages || 1) > 1 ? (
-                <div className="border-t border-slate-100 bg-slate-50/50 px-4 py-2">
+                <div className="border-t border-slate-100 bg-slate-50/50 px-3 py-2">
                   <Pagination
                     currentPage={expiredPage}
                     totalPages={expiredUsersPagination.pages || 1}
@@ -449,30 +539,25 @@ export default function Subscribers() {
               ) : null
             }
           >
-            <div className="divide-y divide-slate-100">
-              {expiredUsers.length === 0 ? (
-                <p className="p-8 text-center text-md font-medium text-slate-400">No expired subscribers</p>
-              ) : (
-                expiredUsers.map(s => (
-                  <div key={s._id} className="flex items-center justify-between gap-3 p-4 transition-colors hover:bg-slate-50/60">
-                    <div className="min-w-0">
-                      <p className="truncate text-md font-semibold text-slate-800">{s.user?.name}</p>
-                      <p className="mt-0.5 text-md font-medium text-slate-500">
-                        {s.plan?.name} · Expired {new Date(s.endDate).toLocaleDateString()}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/subscribers/${s.user?._id}`)}
-                      className={`${apBtnAction} shrink-0 font-semibold`}
-                    >
-                      View
-                    </button>
-                  </div>
-                ))
-              )}
-            </div>
-          </SidebarPanel>
+            {expiredUsers.length === 0 ? (
+              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50 px-4 py-10 text-center">
+                <ShieldCheck size={22} className="mb-2 text-slate-300" />
+                <p className="text-md font-bold text-slate-700">No churn</p>
+                <p className="mt-1 text-md font-medium text-slate-500">No recently expired subscribers.</p>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {expiredUsers.map(s => (
+                  <SubscriberMiniCard
+                    key={s._id}
+                    subscriber={s}
+                    variant="expired"
+                    onView={() => navigate(`/subscribers/${s.user?._id}`)}
+                  />
+                ))}
+              </div>
+            )}
+          </InsightPanel>
         </div>
       </div>
     </div>

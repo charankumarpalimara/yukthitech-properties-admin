@@ -3,17 +3,16 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { selectUserById, fetchUserById, changeUserStatus } from '../redux/slices/usersSlice';
 import { selectPropertiesByUserId, selectWishlistedProperties } from '../redux/slices/productsSlice';
-import Badge from '../components/ui/Badge';
 import TableBadge from '../components/ui/TableBadge';
 import TablePrice from '../components/ui/TablePrice';
-import Avatar from '../components/ui/Avatar';
 import Modal from '../components/ui/Modal';
+import { DetailPanel, InfoField, StatPill } from '../components/properties/PropertyDetailsUi';
+import { apBtnAction, apBtnSecondary } from '../adminPanelTw';
 import {
     Building2, MapPin, Eye, CheckCircle, XCircle,
-    ArrowLeft, Mail, Phone, Calendar, Activity,
-    User, Download, ChevronRight, Star,
-    Shield, Clock, TrendingUp, MessageSquare,
-    Zap, Ban, Maximize2, Edit2, Heart, CreditCard
+    ArrowLeft, Calendar,
+    User, ChevronRight, Star,
+    Clock, Ban, Heart, CreditCard,
 } from 'lucide-react';
 
 const typeColors = {
@@ -28,11 +27,36 @@ const typeColors = {
     other: 'bg-slate-50 text-slate-600',
 };
 
-const statusColor = {
-    Active: 'bg-emerald-50 text-emerald-700 border-emerald-100',
-    Inactive: 'bg-slate-100 text-slate-600 border-slate-200',
-    Suspended: 'bg-rose-50 text-rose-600 border-rose-100',
+const USER_STATUS_BADGE = {
+    active: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+    suspended: 'border-rose-200 bg-rose-50 text-rose-700',
 };
+
+function MetaTile({ icon: Icon, label, value, theme = 'green' }) {
+    const themes = {
+        green: 'bg-[#F0F7F4] text-primary ring-primary/10',
+        gold: 'bg-[#F3EDE2] text-[#604B30] ring-[#E7DBC5]',
+        blue: 'bg-blue-50 text-blue-600 ring-blue-100',
+        rose: 'bg-rose-50 text-rose-600 ring-rose-100',
+    };
+    return (
+        <div className="rounded-xl border border-slate-200 bg-white p-3">
+            <div className={`mb-2 flex h-8 w-8 items-center justify-center rounded-lg ring-1 ${themes[theme]}`}>
+                <Icon size={15} strokeWidth={1.75} />
+            </div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{label}</p>
+            <p className="mt-0.5 truncate text-md font-bold text-slate-800">{value}</p>
+        </div>
+    );
+}
+
+function PanelCount({ children }) {
+    return (
+        <span className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold tabular-nums text-slate-600">
+            {children}
+        </span>
+    );
+}
 
 export default function UserDetails() {
     const { id } = useParams();
@@ -86,145 +110,169 @@ export default function UserDetails() {
 
     if (loading && !user) {
         return (
-            <div className="flex flex-col items-center justify-center py-20 bg-white rounded-2xl border border-slate-200 mt-10">
-                <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4" />
-                <h2 className="text-xl font-bold text-slate-800">Loading profile...</h2>
+            <div className="flex h-[60vh] flex-col items-center justify-center rounded-xl border border-slate-200 bg-white shadow-sm">
+                <div className="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-primary/15 border-t-primary" />
+                <p className="text-md font-semibold text-slate-500">Loading user profile…</p>
             </div>
         );
     }
 
     if (!user) {
         return (
-            <div className="flex flex-col items-center justify-center py-20 bg-white rounded-2xl border border-slate-200 mt-10">
-                <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mb-4">
-                    <User size={32} className="text-slate-400" />
+            <div className="flex h-[60vh] flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 text-center shadow-sm">
+                <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                    <User size={28} />
                 </div>
-                <h2 className="text-xl font-bold text-slate-800">User not found</h2>
-                <p className="text-slate-500 mt-1 text-md">The user you're looking for doesn't exist or has been removed.</p>
-                <button onClick={() => navigate(-1)} className="mt-6 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 transition text-md font-bold text-slate-600 flex items-center gap-2">
-                    <ArrowLeft size={14} /> Back to Users
+                <h2 className="text-xl font-bold text-slate-900">User not found</h2>
+                <p className="mt-2 max-w-sm text-md font-medium text-slate-500">
+                    This account may have been removed or the link is invalid.
+                </p>
+                <button type="button" onClick={() => navigate(-1)} className={`${apBtnSecondary} mt-6 gap-2`}>
+                    <ArrowLeft size={15} />
+                    Back to users
                 </button>
             </div>
         );
     }
 
+    const statusKey = String(user.status || '').toLowerCase();
+    const statusBadgeClass = USER_STATUS_BADGE[statusKey] || 'border-slate-200 bg-slate-100 text-slate-600';
+    const joinedLabel = user.createdAt
+        ? new Date(user.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+        : '—';
+
     return (
-        <div className="space-y-6 pb-12">
-            {/* Header Section */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-white px-6 py-4 rounded-lg border border-slate-200 shadow-sm gap-4">
-                <div className="flex items-center gap-4">
-                    <button
-                        onClick={() => navigate(-1)}
-                        className="flex items-center h-9 w-9 border border-slate-200 rounded-md justify-center hover:bg-slate-50 transition-all text-slate-500 shadow-sm"
-                    >
-                        <ArrowLeft size={18} />
-                    </button>
-                    <div className="h-4 w-px bg-slate-200 mx-1 hidden sm:block" />
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <h2 className="text-xl font-semibold text-slate-900 leading-none capitalize">{user.type} Profile</h2>
-                            <TableBadge variant="status">{user.status}</TableBadge>
+        <div className="space-y-6 pb-20">
+            {/* Header */}
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                <div className="h-1 bg-gradient-to-r from-primary via-[#034432] to-[#C5A880]" />
+                <div className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex min-w-0 items-start gap-4">
+                        <button
+                            type="button"
+                            onClick={() => navigate(-1)}
+                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition-all hover:border-primary/30 hover:bg-[#F0F7F4] hover:text-primary"
+                        >
+                            <ArrowLeft size={18} strokeWidth={1.75} />
+                        </button>
+                        <div className="min-w-0">
+                            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Customer profile</p>
+                            <h1 className="text-xl font-bold capitalize text-slate-900">{user.type || user.role} account</h1>
+                            <p className="mt-1 text-md font-medium text-slate-500">
+                                ID #USR-{String(user._id).slice(-8).toUpperCase()}
+                                <span className="mx-1 text-slate-300">·</span>
+                                Joined {joinedLabel}
+                            </p>
                         </div>
-                        <p className="text-md text-slate-500 mt-1.5">ID: #USR-{user._id} • Joined on {user.createdAt ? new Date(user.createdAt).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' }) : 'N/A'}</p>
                     </div>
-                </div>
-                <div className="flex gap-2 w-full sm:w-auto">
-                    {/* <button className="flex-1 sm:flex-none px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-600 rounded-md text-md font-bold transition-all flex items-center justify-center gap-2 shadow-sm">
-                        <Download size={14} /> Export
-                    </button> */}
                     <button
+                        type="button"
                         onClick={handleStatusToggle}
-                        className={`flex-1 sm:flex-none px-4 py-2 border rounded-md text-md font-semibold transition-all flex items-center justify-center gap-2 ${user.status === 'active'
-                            ? 'border-red-100 text-red-600 hover:bg-red-50'
-                            : 'border-emerald-100 text-emerald-600 hover:bg-emerald-50'
-                            }`}
+                        className={`inline-flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-md font-bold transition-all sm:w-auto ${
+                            statusKey === 'active'
+                                ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                                : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                        }`}
                     >
-                        <Ban size={14} />
-                        {user.status === 'active' ? 'Suspend User' : 'Activate User'}
+                        <Ban size={15} />
+                        {statusKey === 'active' ? 'Suspend user' : 'Activate user'}
                     </button>
                 </div>
             </div>
 
             {/* Profile hero */}
-            <div className="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
-                <div className="p-6 flex flex-col md:flex-row gap-6 items-start">
-                    <div className="relative shrink-0">
-                        <div className="h-20 w-20 rounded-xl bg-primary/90 text-white flex items-center justify-center text-2xl font-semibold overflow-hidden">
-                            {user?.name?.substring(0, 1) || '—'}
-                        </div>
-                        <div className={`absolute -bottom-1 -right-1 w-6 h-6 rounded-full flex items-center justify-center ring-2 ring-white ${user?.status === 'active' ? 'bg-emerald-500' : 'bg-rose-500'}`}>
-                            {user?.status === 'active' ? <CheckCircle size={12} className="text-white" /> : <XCircle size={12} className="text-white" />}
-                        </div>
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                        <div className="flex flex-wrap items-center gap-2 mb-5">
-                            <h3 className="text-xl font-semibold text-slate-900 leading-tight">{user.name}</h3>
-                            <TableBadge variant="role">{user?.type || user?.role || 'User'}</TableBadge>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                            <div>
-                                <p className="text-md font-semibold text-slate-500 mb-1">Email Address</p>
-                                <p className="text-md font-semibold text-slate-800">{user?.email || "N/A"}</p>
+            <div className="grid gap-6 lg:grid-cols-12">
+                <div className="lg:col-span-4">
+                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                        <div className="bg-gradient-to-br from-primary via-[#034432] to-[#012319] px-5 pb-5 pt-6 text-center">
+                            <div className="relative mx-auto mb-4 w-fit">
+                                <div className="flex h-20 w-20 items-center justify-center rounded-2xl border-2 border-[#C5A880]/50 bg-white/10 text-2xl font-bold text-white shadow-lg">
+                                    {user?.name?.substring(0, 1) || '—'}
+                                </div>
+                                <div className={`absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full ring-2 ring-white ${
+                                    statusKey === 'active' ? 'bg-emerald-500' : 'bg-rose-500'
+                                }`}>
+                                    {statusKey === 'active' ? (
+                                        <CheckCircle size={12} className="text-white" />
+                                    ) : (
+                                        <XCircle size={12} className="text-white" />
+                                    )}
+                                </div>
                             </div>
-                            <div>
-                                <p className="text-md font-semibold text-slate-500 mb-1">Phone Number</p>
-                                <p className="text-md font-semibold text-slate-800">{user?.mobile || user.phone || 'N/A'}</p>
-                            </div>
-                            <div>
-                                <p className="text-md font-semibold text-slate-500 mb-1">City</p>
-                                <p className="text-md font-semibold text-slate-800">{user?.city || 'N/A'}</p>
-                            </div>
-                            <div>
-                                <p className="text-md font-medium text-slate-500 mb-1">Subscription</p>
-                                <span className="inline-flex rounded-full px-2.5 py-0.5 text-md font-medium bg-slate-100 text-slate-700">
-                                    {currentPlanDisplay}
+                            <h2 className="text-md font-bold text-white">{user.name}</h2>
+                            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                                <span className="inline-flex items-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2 py-1 text-xs font-bold uppercase tracking-wide text-[#F3EDE2]">
+                                    {user?.type || user?.role || 'User'}
+                                </span>
+                                <span className={`inline-flex items-center rounded-lg border px-2 py-1 text-xs font-bold capitalize ${statusBadgeClass}`}>
+                                    {user.status}
                                 </span>
                             </div>
                         </div>
-
-                        <div className="mt-8 pt-6 border-t border-slate-50 flex flex-wrap gap-8">
-                            <div className="flex-1 min-w-[200px]">
-                                <p className="text-md font-semibold text-slate-500 mb-2 flex items-center gap-2">
-                                    <MapPin size={14} /> Registered Address
-                                </p>
-                                <p className="text-md font-medium text-slate-600 leading-relaxed">
-                                    {user?.address1 && user?.address2 ? `${user?.address1}, ${user.address2}` :
-                                        user?.address1 || user?.address2 || 'Address not provided'}
-                                </p>
-                            </div>
-                            {isSeller && user?.companyName && (
-                                <div className="flex-1 min-w-[200px]">
-                                    <p className="text-md font-semibold text-slate-500 mb-2 flex items-center gap-2">
-                                        <Building2 size={14} /> Company
-                                    </p>
-                                    <p className="text-md font-semibold text-slate-800">{user?.companyName}</p>
-                                    <p className="text-md text-slate-500 mt-1 line-clamp-2">{user?.aboutCompany}</p>
-                                </div>
+                        <div className="grid grid-cols-2 gap-2 p-3">
+                            <MetaTile icon={Calendar} label="Joined" value={joinedLabel} theme="gold" />
+                            <MetaTile icon={Building2} label="Listings" value={properties.length} theme="green" />
+                            {isBuyer && (
+                                <MetaTile icon={Heart} label="Saved" value={displayWishlist.length} theme="rose" />
                             )}
-                            {user?.previousProjects && user.previousProjects.length > 0 && (
-                                <div className="flex-1 min-w-[200px]">
-                                    <p className="text-md font-semibold text-slate-500 mb-2 flex items-center gap-2">
-                                        <Building2 size={14} /> Previous Projects
-                                    </p>
-                                    <div className="space-y-2">
-                                        {user.previousProjects.slice(0, 3).map(project => (
-                                            <div key={project._id} className="flex items-center gap-3 p-2 bg-slate-50 rounded-lg">
-                                                <div className="w-12 h-12 rounded-md overflow-hidden border border-slate-200 shrink-0">
-                                                    <img src={project.image} className="w-full h-full object-cover" alt="" />
-                                                </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <p className="text-md font-semibold text-slate-800">{project?.name}</p>
-                                                    <p className="text-md text-slate-500">{project?.location} • {project?.type}</p>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
+                            <MetaTile icon={CreditCard} label="Plan" value={currentPlanDisplay} theme="blue" />
                         </div>
                     </div>
+                </div>
+
+                <div className="lg:col-span-8">
+                    <DetailPanel eyebrow="Contact" title="Account details" bodyClass="p-5 space-y-5">
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <InfoField label="Email" value={user?.email} />
+                            <InfoField label="Phone" value={user?.mobile || user.phone} />
+                            <InfoField label="City" value={user?.city} />
+                            <InfoField label="Subscription" value={currentPlanDisplay} />
+                        </div>
+
+                        <div className="border-t border-slate-100 pt-5">
+                            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Registered address</p>
+                            <div className="flex gap-2 rounded-xl border border-slate-200 bg-slate-50/80 p-3">
+                                <MapPin size={15} className="mt-0.5 shrink-0 text-primary" strokeWidth={1.75} />
+                                <p className="text-md font-medium leading-relaxed text-slate-700">
+                                    {user?.address1 && user?.address2
+                                        ? `${user.address1}, ${user.address2}`
+                                        : user?.address1 || user?.address2 || 'Address not provided'}
+                                </p>
+                            </div>
+                        </div>
+
+                        {isSeller && user?.companyName && (
+                            <div className="border-t border-slate-100 pt-5">
+                                <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                                    <Building2 size={14} />
+                                    Company
+                                </p>
+                                <p className="text-md font-bold text-slate-900">{user.companyName}</p>
+                                {user?.aboutCompany && (
+                                    <p className="mt-1 text-md font-medium text-slate-500">{user.aboutCompany}</p>
+                                )}
+                            </div>
+                        )}
+
+                        {user?.previousProjects?.length > 0 && (
+                            <div className="border-t border-slate-100 pt-5">
+                                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">Previous projects</p>
+                                <div className="space-y-2">
+                                    {user.previousProjects.slice(0, 3).map(project => (
+                                        <div key={project._id} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-2">
+                                            <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-slate-200">
+                                                <img src={project.image} className="h-full w-full object-cover" alt="" />
+                                            </div>
+                                            <div className="min-w-0 flex-1">
+                                                <p className="truncate text-md font-bold text-slate-800">{project?.name}</p>
+                                                <p className="text-md text-slate-500">{project?.location} · {project?.type}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </DetailPanel>
                 </div>
             </div>
 
@@ -235,16 +283,12 @@ export default function UserDetails() {
                     <div className={`${hasRightContent ? 'lg:col-span-2' : ''} space-y-6`}>
                         {/* Properties */}
                         {properties && properties.length > 0 && (
-                            <div className="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
-                                <div className="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                                    <h3 className="text-md font-semibold text-slate-900 flex items-center gap-2">
-                                        <Building2 size={16} className="text-slate-400" />
-                                        Property portfolio
-                                    </h3>
-                                    <span className="inline-flex rounded-full px-2.5 py-0.5 text-md font-medium bg-slate-100 text-slate-600 tabular-nums">
-                                        {properties.length} {properties.length === 1 ? 'listing' : 'listings'}
-                                    </span>
-                                </div>
+                            <DetailPanel
+                                eyebrow="Portfolio"
+                                title="Property listings"
+                                action={<PanelCount>{properties.length} {properties.length === 1 ? 'listing' : 'listings'}</PanelCount>}
+                                bodyClass="p-0"
+                            >
                                 <div className="overflow-x-auto">
                                     <table className="data-table w-full text-left">
                                         <thead>
@@ -286,7 +330,11 @@ export default function UserDetails() {
                                                         </TablePrice>
                                                     </td>
                                                     <td className="px-6 py-4 text-right">
-                                                        <button onClick={() => navigate(`/properties/details/${prop._id || prop.id}`)} className="p-2 rounded-md bg-slate-100 hover:bg-primary/10 hover:text-primary text-slate-500 transition-all">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => navigate(`/properties/details/${prop._id || prop.id}`)}
+                                                            className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 transition-all hover:border-primary/30 hover:bg-[#F0F7F4] hover:text-primary"
+                                                        >
                                                             <Eye size={14} />
                                                         </button>
                                                     </td>
@@ -295,11 +343,11 @@ export default function UserDetails() {
                                         </tbody>
                                     </table>
                                     {properties.length > 5 && (
-                                        <div className="px-6 py-3 border-t border-slate-100">
+                                        <div className="border-t border-slate-100 px-5 py-3">
                                             <button
                                                 type="button"
                                                 onClick={() => setIsPortfolioModalOpen(true)}
-                                                className="text-md font-semibold text-primary hover:text-primary/80 transition-colors flex items-center gap-1.5"
+                                                className="flex items-center gap-1.5 text-md font-bold text-primary transition-colors hover:text-primary/80"
                                             >
                                                 View all {properties.length} listings
                                                 <ChevronRight size={14} />
@@ -307,21 +355,17 @@ export default function UserDetails() {
                                         </div>
                                     )}
                                 </div>
-                            </div>
+                            </DetailPanel>
                         )}
 
                         {/* Wishlist - Only for Buyers */}
                         {isBuyer && (
-                            <div className="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
-                                <div className="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                                    <h3 className="text-md font-semibold text-slate-900 flex items-center gap-2">
-                                        <Heart size={16} className="text-rose-400" />
-                                        Saved properties
-                                    </h3>
-                                    <span className="inline-flex rounded-full px-2.5 py-0.5 text-md font-medium bg-rose-50 text-rose-700 tabular-nums">
-                                        {displayWishlist.length} saved
-                                    </span>
-                                </div>
+                            <DetailPanel
+                                eyebrow="Wishlist"
+                                title="Saved properties"
+                                action={<PanelCount>{displayWishlist.length} saved</PanelCount>}
+                                bodyClass="p-0"
+                            >
                                 <div className="overflow-x-auto">
                                     <table className="data-table w-full text-left">
                                         <thead>
@@ -359,7 +403,11 @@ export default function UserDetails() {
                                                         </TablePrice>
                                                     </td>
                                                     <td className="px-6 py-4 text-right">
-                                                        <button onClick={() => navigate(`/properties/${prop._id || prop.id}`)} className="p-2 rounded-md bg-slate-100 hover:bg-primary/10 hover:text-primary text-slate-500 transition-all">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => navigate(`/properties/${prop._id || prop.id}`)}
+                                                            className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 transition-all hover:border-primary/30 hover:bg-[#F0F7F4] hover:text-primary"
+                                                        >
                                                             <Eye size={14} />
                                                         </button>
                                                     </td>
@@ -368,71 +416,49 @@ export default function UserDetails() {
                                         </tbody>
                                     </table>
                                 </div>
-                            </div>
+                            </DetailPanel>
                         )}
 
                         {/* Current Subscription Summary */}
                         {user?.subscription && (
-                            <div className="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
-                                <div className="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                                    <div>
-                                        <h3 className="text-md font-semibold text-slate-900 flex items-center gap-2">
-                                            <CreditCard size={16} className="text-slate-400" /> Subscription
-                                        </h3>
-                                        <p className="text-md text-slate-500 font-medium mt-0.5">Active plan and validity</p>
+                            <DetailPanel
+                                eyebrow="Billing"
+                                title="Active subscription"
+                                action={<TableBadge variant="status">{user.subscription.status}</TableBadge>}
+                                bodyClass="p-5"
+                            >
+                                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                                        <StatPill label="Plan" value={user.subscription.planId?.name || currentPlanDisplay} />
+                                        <StatPill
+                                            label="Validity"
+                                            value={
+                                                user.subscription.startDate && user.subscription.endDate
+                                                    ? `${new Date(user.subscription.startDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })} – ${new Date(user.subscription.endDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}`
+                                                    : 'Not available'
+                                            }
+                                        />
+                                        <StatPill
+                                            label="Billing cycle"
+                                            value={user.subscription.planId?.duration || 'Recurring'}
+                                        />
                                     </div>
-                                    <TableBadge variant="status">{user.subscription.status}</TableBadge>
-                                </div>
-                                <div className="px-6 py-5">
-                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                                        <div className="space-y-1">
-                                            <p className="text-md font-medium text-slate-500">Plan</p>
-                                            <p className="text-md font-semibold text-slate-900">{user.subscription.planId?.name || currentPlanDisplay}</p>
-                                            {user.subscription.planId?.propertyLimit && (
-                                                <p className="text-md text-slate-500 font-medium">{user.subscription.planId.propertyLimit} properties included</p>
-                                            )}
-                                        </div>
-                                        <div className="space-y-1">
-                                            <p className="text-md font-medium text-slate-500">Validity</p>
-                                            <p className="text-md font-medium text-slate-700">
-                                                {user.subscription.startDate && user.subscription.endDate ? (
-                                                    <span className="flex items-center gap-2">
-                                                        {new Date(user.subscription.startDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
-                                                        <ChevronRight size={12} className="text-slate-300" />
-                                                        {new Date(user.subscription.endDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
-                                                    </span>
-                                                ) : (
-                                                    'Not available'
-                                                )}
-                                            </p>
-                                        </div>
-                                        <div className="space-y-1 md:text-right">
-                                            <p className="text-md font-medium text-slate-500">Billing cycle</p>
-                                            <p className="text-md font-medium text-slate-700 capitalize">
-                                                {user.subscription.planId?.duration || 'Recurring'}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                                    {user.subscription.planId?.propertyLimit && (
+                                        <p className="mt-4 text-md font-medium text-slate-500">
+                                            {user.subscription.planId.propertyLimit} properties included in this plan
+                                        </p>
+                                    )}
+                            </DetailPanel>
                         )}
 
                         {/* Subscription history & payments */}
                         {user?.subscriptionHistory && user.subscriptionHistory.length > 0 && (
                             <div className="space-y-6">
-                                <div className="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
-                                    <div className="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                                        <div>
-                                            <h3 className="text-md font-semibold text-slate-900 flex items-center gap-2">
-                                                <Zap size={16} className="text-slate-400" /> Subscription ledger
-                                            </h3>
-                                            <p className="text-md text-slate-500 font-medium mt-0.5">Past plan activations</p>
-                                        </div>
-                                        <span className="text-md font-medium text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">
-                                            {user.subscriptionHistory.length} records
-                                        </span>
-                                    </div>
-                                    <div className="divide-y divide-slate-100">
+                                <DetailPanel
+                                    eyebrow="History"
+                                    title="Subscription ledger"
+                                    action={<PanelCount>{user.subscriptionHistory.length} records</PanelCount>}
+                                    bodyClass="divide-y divide-slate-100 p-0"
+                                >
                                         {user.subscriptionHistory.filter(sub => sub.plan?.planType === 'regular').slice(0, 5).map((sub, i) => (
                                             <div key={i} className="px-6 py-4 hover:bg-slate-50/50 transition-colors">
                                                 <div className="flex items-center justify-between gap-3 mb-2">
@@ -467,17 +493,14 @@ export default function UserDetails() {
                                                 </div>
                                             </div>
                                         ))}
-                                    </div>
-                                </div>
+                                </DetailPanel>
 
                                 {user?.transactions?.length > 0 && (
-                                    <div className="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
-                                        <div className="px-6 py-4 border-b border-slate-100">
-                                            <h3 className="text-md font-semibold text-slate-900 flex items-center gap-2">
-                                                <TrendingUp size={16} className="text-slate-400" /> Payment history
-                                            </h3>
-                                        </div>
-                                        <div className="divide-y divide-slate-100">
+                                    <DetailPanel
+                                        eyebrow="Payments"
+                                        title="Payment history"
+                                        bodyClass="divide-y divide-slate-100 p-0"
+                                    >
                                             {user.transactions.map((txn, i) => (
                                                 <div key={i} className="flex items-center justify-between gap-3 px-6 py-4 hover:bg-slate-50/50 transition-colors">
                                                     <div className="min-w-0">
@@ -492,8 +515,7 @@ export default function UserDetails() {
                                                     </div>
                                                 </div>
                                             ))}
-                                        </div>
-                                    </div>
+                                    </DetailPanel>
                                 )}
                             </div>
                         )}
@@ -504,13 +526,7 @@ export default function UserDetails() {
                 {hasRightContent && (
                     <div className={`${hasLeftContent ? 'lg:col-span-1' : ''} space-y-6`}>
                         {user.chats?.length > 0 && (
-                            <div className="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
-                                <div className="px-6 py-4 border-b border-slate-100">
-                                    <h3 className="text-md font-semibold text-slate-900 flex items-center gap-2">
-                                        <MessageSquare size={16} className="text-slate-400" /> Messages
-                                    </h3>
-                                </div>
-                                <div className="divide-y divide-slate-100">
+                            <DetailPanel eyebrow="Inbox" title="Messages" bodyClass="divide-y divide-slate-100 p-0">
                                     {user.chats.map((chat, i) => (
                                         <div key={i} className="flex items-start gap-3 px-6 py-4 hover:bg-slate-50/50 transition-colors cursor-pointer">
                                             <div className="relative shrink-0">
@@ -528,18 +544,11 @@ export default function UserDetails() {
                                             </div>
                                         </div>
                                     ))}
-                                </div>
-                            </div>
+                            </DetailPanel>
                         )}
 
                         {displayActivity.length > 0 && (
-                            <div className="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
-                                <div className="px-6 py-4 border-b border-slate-100">
-                                    <h3 className="text-md font-semibold text-slate-900 flex items-center gap-2">
-                                        <Activity size={16} className="text-slate-400" /> Recent activity
-                                    </h3>
-                                </div>
-                                <div className="divide-y divide-slate-100">
+                            <DetailPanel eyebrow="Audit" title="Recent activity" bodyClass="divide-y divide-slate-100 p-0">
                                     {displayActivity.map((act, i) => (
                                         <div key={i} className="flex items-center gap-3 px-6 py-4 hover:bg-slate-50/50 transition-colors">
                                             <div className="w-1.5 h-1.5 rounded-full bg-slate-300 shrink-0" />
@@ -551,21 +560,16 @@ export default function UserDetails() {
                                             </p>
                                         </div>
                                     ))}
-                                </div>
-                            </div>
+                            </DetailPanel>
                         )}
 
                         {user.reports?.length > 0 && isSeller && (
-                            <div className="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
-                                <div className="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                                    <h3 className="text-md font-semibold text-slate-900 flex items-center gap-2">
-                                        <Shield size={16} className="text-slate-400" /> Security reports
-                                    </h3>
-                                    <span className="text-md font-medium text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">
-                                        {user.reports.length} flags
-                                    </span>
-                                </div>
-                                <div className="divide-y divide-slate-100">
+                            <DetailPanel
+                                eyebrow="Moderation"
+                                title="Security reports"
+                                action={<PanelCount>{user.reports.length} flags</PanelCount>}
+                                bodyClass="divide-y divide-slate-100 p-0"
+                            >
                                     {user.reports.map(report => (
                                         <div key={report.id} className="flex items-start justify-between gap-3 px-6 py-4 hover:bg-slate-50/50 transition-colors">
                                             <div className="min-w-0">
@@ -577,8 +581,7 @@ export default function UserDetails() {
                                             </TableBadge>
                                         </div>
                                     ))}
-                                </div>
-                            </div>
+                            </DetailPanel>
                         )}
                     </div>
                 )}
@@ -590,31 +593,34 @@ export default function UserDetails() {
             <Modal
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
-                title="Confirm Status Change"
+                title="Confirm status change"
                 size="sm"
             >
                 <div className="space-y-4">
-                    <p className="text-md text-slate-600 leading-relaxed">
-                        Are you sure you want to <span className="font-bold">{user?.status === 'Active' ? 'SUSPEND' : 'ACTIVATE'}</span> this user profile?
-                        {user?.status === 'Active'
-                            ? ' This will restrict their access to the platform and hide their listings.'
-                            : ' This will restore their access and make their listings visible again.'}
+                    <p className="text-md font-medium leading-relaxed text-slate-600">
+                        Are you sure you want to{' '}
+                        <span className="font-bold text-slate-900">
+                            {statusKey === 'active' ? 'suspend' : 'activate'}
+                        </span>{' '}
+                        this user?
+                        {statusKey === 'active'
+                            ? ' This will restrict their access and hide their listings.'
+                            : ' This will restore their access and make listings visible again.'}
                     </p>
-                    <div className="flex gap-3 justify-end mt-8">
-                        <button
-                            onClick={() => setIsModalOpen(false)}
-                            className="px-4 py-2 text-md font-bold text-slate-500 hover:bg-slate-100 rounded-md transition-all border border-transparent"
-                        >
+                    <div className="mt-8 flex justify-end gap-3">
+                        <button type="button" onClick={() => setIsModalOpen(false)} className={apBtnSecondary}>
                             Cancel
                         </button>
                         <button
+                            type="button"
                             onClick={confirmStatusChange}
-                            className={`px-4 py-2 text-md font-bold text-white rounded-md transition-all shadow-sm ${user?.status === 'Active'
-                                ? 'bg-rose-500 hover:bg-rose-600'
-                                : 'bg-emerald-500 hover:bg-emerald-600'
-                                }`}
+                            className={`${apBtnAction} ${
+                                statusKey === 'active'
+                                    ? '!bg-rose-600 hover:!bg-rose-700'
+                                    : '!bg-emerald-600 hover:!bg-emerald-700'
+                            }`}
                         >
-                            Confirm {user?.status === 'Active' ? 'Suspension' : 'Activation'}
+                            Confirm {statusKey === 'active' ? 'suspension' : 'activation'}
                         </button>
                     </div>
                 </div>
@@ -664,7 +670,11 @@ export default function UserDetails() {
                                         </TablePrice>
                                     </td>
                                     <td className="px-6 py-4 text-right">
-                                        <button onClick={() => { setIsPortfolioModalOpen(false); navigate(`/properties/details/${prop._id || prop.id}`); }} className="p-2 rounded-md bg-slate-100 hover:bg-primary/10 hover:text-primary text-slate-500 transition-all">
+                                        <button
+                                            type="button"
+                                            onClick={() => { setIsPortfolioModalOpen(false); navigate(`/properties/details/${prop._id || prop.id}`); }}
+                                            className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 transition-all hover:border-primary/30 hover:bg-[#F0F7F4] hover:text-primary"
+                                        >
                                             <Eye size={14} />
                                         </button>
                                     </td>

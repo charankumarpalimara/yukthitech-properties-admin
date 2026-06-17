@@ -2,12 +2,11 @@ import { useState, useRef, useEffect } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
-  Bell, Calendar, LogOut, ChevronDown, FileText, Check, Trash2, ExternalLink, Inbox,
-  User, Shield, MapPin,
+  Bell, Calendar, LogOut, ChevronDown, ChevronRight, FileText, Check, Trash2, ExternalLink, Inbox,
+  User, Shield, MapPin, Mail,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { formatDistanceToNow } from 'date-fns';
-import Avatar from '../ui/Avatar';
 import { logout } from '../../redux/slices/authSlice';
 import { fetchProducts } from '../../redux/slices/productsSlice';
 import {
@@ -38,13 +37,8 @@ const routeLabels = {
   '/profile': 'My Profile',
   '/sections': 'Sections',
   '/reviews': 'Testimonials',
-  '/banners': 'Admin Banners',
-  '/banners/admin': 'Admin Banners',
-  '/banners/subscription-plan': 'Banner Plans',
-  '/banners/order': 'Banner Orders',
-  '/banners/approve': 'Banner Approvals',
-  '/staff/roles': 'Staff Roles',
-  '/staff/members': 'Staff Members',
+  '/banners': 'Banners',
+  '/banners/admin': 'Banners',
   '/support/seller': 'Seller Support',
   '/support/buyer': 'Buyer Support',
 };
@@ -164,29 +158,7 @@ export default function Topbar() {
       {/* Right */}
       <div className="flex items-center gap-2">
         {/* Draft listings — matches vendor topbar */}
-        <button
-          type="button"
-          onClick={() => navigate('/properties/draft')}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gold-50 border border-gold-100 hover:bg-gold-100 transition-all group shadow-sm active:scale-95"
-          title="Resume draft listings"
-        >
-          <div className="relative">
-            <div className="w-9 h-9 rounded-xl bg-white flex items-center justify-center border border-gold-200 text-primary group-hover:rotate-6 transition-transform">
-              <FileText className="h-5 w-5" />
-            </div>
-            {draftCount > 0 && (
-              <span className="absolute -top-1 -right-1 h-3.5 w-3.5 rounded-full bg-primary border-2 border-white flex items-center justify-center animate-pulse shadow-sm">
-                <span className="w-1.5 h-1.5 bg-white rounded-full" />
-              </span>
-            )}
-          </div>
-          <div className="hidden md:flex flex-col items-start leading-none gap-0.5">
-            <span className="text-md font-semibold text-primary tabular-nums">
-              {draftCount} <span className="text-gold-700 font-medium">drafts</span>
-            </span>
-            <span className="text-md font-medium text-slate-500">Incomplete</span>
-          </div>
-        </button>
+
 
         {/* Notifications */}
         <div className="relative" ref={notificationRef}>
@@ -344,79 +316,69 @@ export default function Topbar() {
           </button>
 
           {isProfileModalOpen && (
-            <div className="absolute top-[calc(100%+8px)] right-0 w-80 bg-white rounded-lg shadow-xl border border-slate-200 z-[60] overflow-hidden">
-              <div className="p-4 space-y-4">
-                <div className="bg-slate-50 rounded-lg p-4 border border-slate-200 flex flex-col items-center text-center">
-                  <div className="relative mb-3">
-                    {user?.avatar ? (
-                      <img
-                        src={user.avatar}
-                        alt=""
-                        className="w-14 h-14 rounded-full object-cover border-2 border-white shadow-sm"
-                      />
-                    ) : (
-                      <Avatar initials={userInitials} size="xl" />
-                    )}
-                    {user?.verified && (
-                      <div
-                        className="absolute -bottom-0.5 -right-0.5 w-5 h-5 bg-emerald-500 rounded-full border-2 border-white flex items-center justify-center"
-                        title="Verified account"
-                      >
-                        <Check size={10} className="text-white" strokeWidth={3} />
-                      </div>
-                    )}
-                  </div>
-                  <h3 className="text-md font-semibold text-slate-900">{user?.name || 'Admin'}</h3>
-                  <p className="text-md font-medium text-slate-500 mt-0.5 truncate max-w-full">
-                    {user?.email || user?.mobile || '—'}
-                  </p>
-                  <div className="flex items-center gap-1.5 mt-2.5 bg-primary/10 text-primary px-2.5 py-1 rounded-md border border-primary/20">
-                    <Shield size={14} className="shrink-0" />
-                    <span className="text-md font-semibold capitalize">
-                      {user?.verified ? 'Verified admin' : accountTypeLabel}
-                    </span>
-                  </div>
-                </div>
+            <div className="absolute right-0 top-[calc(100%+10px)] z-[60] w-[19.5rem] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+              <div className="h-1 bg-gradient-to-r from-primary via-[#034432] to-[#C5A880]" />
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="bg-white p-3 rounded-lg border border-slate-200">
-                    <div className="flex items-center gap-1.5 mb-1">
-                      <MapPin size={14} className="text-slate-400 shrink-0" />
-                      <span className="text-md font-semibold text-slate-500">Location</span>
+              <div className="relative bg-gradient-to-br from-primary via-[#034432] to-[#012319] px-5 pb-5 pt-6 text-center">
+                <div className="relative mx-auto mb-3 w-fit">
+                  {user?.avatar ? (
+                    <img
+                      src={user.avatar}
+                      alt=""
+                      className="h-16 w-16 rounded-2xl border-2 border-[#C5A880]/50 object-cover shadow-lg"
+                    />
+                  ) : (
+                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-[#C5A880]/50 bg-white/10 text-xl font-bold text-white shadow-lg backdrop-blur-sm">
+                      {userInitials}
                     </div>
-                    <p className="text-md font-semibold text-slate-800 truncate" title={locationLabel}>
-                      {locationLabel}
-                    </p>
-                  </div>
-                  <div className="bg-white p-3 rounded-lg border border-slate-200">
-                    <div className="flex items-center gap-1.5 mb-1">
-                      <Calendar size={14} className="text-slate-400 shrink-0" />
-                      <span className="text-md font-semibold text-slate-500">Joined</span>
+                  )}
+                  {user?.verified && (
+                    <div
+                      className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-emerald-500 shadow-sm"
+                      title="Verified account"
+                    >
+                      <Check size={11} className="text-white" strokeWidth={3} />
                     </div>
-                    <p className="text-md font-semibold text-slate-800">{joinedLabel}</p>
-                  </div>
+                  )}
                 </div>
+                <h3 className="text-md font-bold text-white">{user?.name || 'Admin'}</h3>
+                <p className="mt-1 flex items-center justify-center gap-1.5 text-md font-medium text-white/75">
+                  <Mail size={13} className="shrink-0 opacity-80" />
+                  <span className="truncate max-w-[14rem]">{user?.email || user?.mobile || '—'}</span>
+                </p>
+                <span className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-[#F3EDE2] backdrop-blur-sm">
+                  <Shield size={13} className="shrink-0 text-[#C5A880]" />
+                  {user?.verified ? 'Verified admin' : accountTypeLabel}
+                </span>
+              </div>
 
+              <div className="space-y-2 p-3">
                 <Link
                   to="/profile"
                   onClick={() => setIsProfileModalOpen(false)}
-                  className="flex items-center justify-between w-full p-3 rounded-lg hover:bg-slate-50 transition-colors group border border-slate-200"
+                  className="group flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white p-3 transition-all hover:border-primary/25 hover:bg-[#F0F7F4]"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-md bg-slate-100 flex items-center justify-center text-slate-500 group-hover:text-primary group-hover:bg-primary/10 transition-colors shrink-0">
-                      <User size={16} />
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F0F7F4] text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+                      <User size={16} strokeWidth={1.75} />
+                    </span>
+                    <div className="min-w-0 text-left">
+                      <p className="text-md font-bold text-slate-800">My profile</p>
+                      <p className="text-xs font-medium text-slate-500">Account & preferences</p>
                     </div>
-                    <span className="text-md font-semibold text-slate-700 group-hover:text-slate-900">My profile</span>
                   </div>
-                  <ChevronDown size={14} className="text-slate-400 -rotate-90 group-hover:text-primary transition-colors shrink-0" />
+                  <ChevronRight
+                    size={16}
+                    className="shrink-0 text-slate-400 transition-colors group-hover:text-primary"
+                  />
                 </Link>
 
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg bg-rose-50 text-rose-700 text-md font-semibold hover:bg-rose-100 transition-all border border-rose-200 active:scale-[0.98]"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 py-2.5 text-md font-bold text-rose-700 transition-all hover:bg-rose-100 active:scale-[0.98]"
                 >
-                  <LogOut size={16} />
+                  <LogOut size={16} strokeWidth={1.75} />
                   Log out
                 </button>
               </div>

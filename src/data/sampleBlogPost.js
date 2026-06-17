@@ -33,10 +33,10 @@ export const SAMPLE_BLOG_POST = {
 </ol>
 
 <h2>4. Compare total cost — not just base price</h2>
-<p>Ask for <strong>all-in pricing</strong>: base rate, floor rise, car parking, clubhouse, corpus, and GST if applicable. On Sherla Properties, verified listings show key specs upfront so you can compare apples to apples.</p>
+<p>Ask for <strong>all-in pricing</strong>: base rate, floor rise, car parking, clubhouse, corpus, and GST if applicable. On Yukthi Properties, verified listings show key specs upfront so you can compare apples to apples.</p>
 
 <h3>Ready to explore?</h3>
-<p>Browse verified flats, villas, and plots on Sherla Properties. Shortlist favourites, compare localities, and connect with sellers when you are ready — no pressure, full transparency.</p>`,
+<p>Browse verified flats, villas, and plots on Yukthi Properties. Shortlist favourites, compare localities, and connect with sellers when you are ready — no pressure, full transparency.</p>`,
 };
 
 export const SAMPLE_BLOG_POST_2 = {
@@ -78,7 +78,7 @@ export const SAMPLE_BLOG_POST_2 = {
 <h2>What to skip worrying about</h2>
 <p>Minor deviations (a toilet in the north-west, a study in the west) are common in apartments. Focus on <strong>title clarity, RERA, construction quality, and commute</strong> first — then use Vastu as a tie-breaker between two strong options.</p>
 
-<p>Explore <strong>Vastu-compliant homes</strong> on Sherla Properties — filter listings, compare localities, and book site visits when you are ready.</p>`,
+<p>Explore <strong>Vastu-compliant homes</strong> on Yukthi Properties — filter listings, compare localities, and book site visits when you are ready.</p>`,
 };
 
 export const SAMPLE_BLOG_POST_3 = {
@@ -121,7 +121,7 @@ export const SAMPLE_BLOG_POST_3 = {
 <p>Home loan interest and principal may qualify for deductions under prevailing IT rules — confirm limits with your CA for the current financial year. Keep all repayment certificates from the lender.</p>
 
 <h3>Next step</h3>
-<p>Shortlist homes within your approved budget on <strong>Sherla Properties</strong>. Compare verified listings by locality and price, then schedule site visits for projects that fit your EMI comfort zone.</p>`,
+<p>Shortlist homes within your approved budget on <strong>Yukthi Properties</strong>. Compare verified listings by locality and price, then schedule site visits for projects that fit your EMI comfort zone.</p>`,
 };
 
 export const SAMPLE_BLOG_POST_4 = {
@@ -164,15 +164,15 @@ export const SAMPLE_BLOG_POST_4 = {
 <h2>Rental yield &amp; resale</h2>
 <p>Flats in IT-adjacent micro-markets often rent quickly. Plots may appreciate in phases when infrastructure (metro, ORR links) catches up. Match the asset to your <em>5–7 year goal</em> — self-use, rent, or exit.</p>
 
-<h3>Browse both on Sherla</h3>
-<p>Explore <strong>plots, villas, and apartments</strong> on Sherla Properties. Filter by city and property type, compare verified listings, and talk to sellers when a project fits your plan.</p>`,
+<h3>Browse both on Yukthi Properties</h3>
+<p>Explore <strong>plots, villas, and apartments</strong> on Yukthi Properties. Filter by city and property type, compare verified listings, and talk to sellers when a project fits your plan.</p>`,
 };
 
 export const SAMPLE_BLOG_POST_5 = {
-  title: 'How to Post Your Property on Sherla Properties — Step-by-Step Seller Guide',
+  title: 'How to Post Your Property on Yukthi Properties — Step-by-Step Seller Guide',
   imageBase:
     'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1400&q=80',
-  content: `<p>Whether you are an <strong>owner, agent, or builder</strong>, Sherla Properties helps you reach serious buyers in Hyderabad and across India. Here is the full flow to go live with a listing.</p>
+  content: `<p>Whether you are an <strong>owner, agent, or builder</strong>, Yukthi Properties helps you reach serious buyers in Hyderabad and across India. Here is the full flow to go live with a listing.</p>
 
 <h2>Step 1 — Choose a seller plan</h2>
 <p>Visit the <strong>Seller Subscription</strong> page and pick a plan that matches how many properties you want to list each month. Plans define your posting limit and visibility on the platform.</p>
@@ -209,14 +209,14 @@ export const SAMPLE_BLOG_POST_5 = {
 <p>Use the dashboard to track status (<em>draft, pending, verified, rejected</em>), edit pricing, and refresh photos. Respond quickly to enquiries — buyers often shortlist 3–5 projects and contact the fastest responders first.</p>
 
 <h3>Ready to list?</h3>
-<p>Start at <strong>Sherla Properties → Seller Subscription</strong>, then post your first property from the seller dashboard. Reach verified buyers without relying only on word of mouth or scattered social posts.</p>`,
+<p>Start at <strong>Yukthi Properties → Seller Subscription</strong>, then post your first property from the seller dashboard. Reach verified buyers without relying only on word of mouth or scattered social posts.</p>`,
 };
 
 export const SAMPLE_BLOG_POST_6 = {
   title: '7 Ways to Promote Your Property Listing and Get More Enquiries',
   imageBase:
     'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1400&q=80',
-  content: `<p>Posting on Sherla is the foundation — <strong>how you present the listing</strong> decides how many calls and site visits you get. Use this checklist before you hit submit.</p>
+  content: `<p>Posting on Yukthi Properties is the foundation — <strong>how you present the listing</strong> decides how many calls and site visits you get. Use this checklist before you hit submit.</p>
 
 <h2>1. Lead with a strong cover photo</h2>
 <p>Use a bright, wide shot of the living room, elevation, or plot frontage. Avoid dark phone photos, watermarks, and heavy filters. Buyers scroll fast — your cover image is your billboard.</p>
@@ -253,18 +253,18 @@ export const SAMPLE_BLOG_POST_6 = {
 <h2>6. Description = benefits, not fluff</h2>
 <p>Short paragraphs work: possession timeline, loanability, approvals (RERA / OC), and who should buy (family, investor, end-user). Avoid copied broker templates with no real details.</p>
 
-<h2>7. Share your Sherla link externally</h2>
-<p>After verification, share the listing URL on WhatsApp groups, Instagram, and with your broker network. Sherla gives you a <strong>professional page</strong>; social posts drive traffic back to one trusted link.</p>
+<h2>7. Share your Yukthi Properties link externally</h2>
+<p>After verification, share the listing URL on WhatsApp groups, Instagram, and with your broker network. yukthi gives you a <strong>professional page</strong>; social posts drive traffic back to one trusted link.</p>
 
-<h3>Post smarter on Sherla</h3>
+<h3>Post smarter on Yukthi Properties</h3>
 <p>Log in to your <strong>seller dashboard</strong>, open an existing listing, and improve photos and copy today. Small updates often mean more enquiries within a week.</p>`,
 };
 
 export const SAMPLE_BLOG_POST_7 = {
-  title: 'Why Post Properties on Sherla? Benefits for Owners, Agents & Builders',
+  title: 'Why Post Properties on Yukthi Properties? Benefits for Owners, Agents & Builders',
   imageBase:
     'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1400&q=80',
-  content: `<p>Social media posts disappear in feeds. Portals without verification attract low-quality leads. <strong>Sherla Properties</strong> is built for structured, trustworthy property marketing in Hyderabad and beyond.</p>
+  content: `<p>Social media posts disappear in feeds. Portals without verification attract low-quality leads. <strong>yukthi Properties</strong> is built for structured, trustworthy property marketing in Hyderabad and beyond.</p>
 
 <h2>Reach buyers who are actively searching</h2>
 <p>Your listing appears where intent is highest — <strong>city pages</strong>, <strong>category search</strong>, <strong>nearby properties</strong>, and curated home sections. You are not only interrupting people scrolling reels; you are visible when they filter by budget and BHK.</p>
@@ -293,9 +293,9 @@ export const SAMPLE_BLOG_POST_7 = {
 </blockquote>
 
 <h2>Better than “post and pray” on groups</h2>
-<p>WhatsApp groups are noisy. Sherla gives you <strong>searchable inventory</strong>, filters, and SEO-friendly pages that stay online 24/7. Combine both: list on Sherla, then share the link in your channels.</p>
+<p>WhatsApp groups are noisy. yukthi gives you <strong>searchable inventory</strong>, filters, and SEO-friendly pages that stay online 24/7. Combine both: list on yukthi, then share the link in your channels.</p>
 
-<h2>Who should use Sherla?</h2>
+<h2>Who should use yukthi?</h2>
 <ul>
   <li><strong>Individual owners</strong> selling one flat or plot</li>
   <li><strong>Agents</strong> marketing client mandates</li>
@@ -303,7 +303,7 @@ export const SAMPLE_BLOG_POST_7 = {
 </ul>
 
 <h3>Start listing today</h3>
-<p>Choose a plan on <strong>Sherla Properties → Seller Subscription</strong>, complete your profile, and post your first property. Turn your inventory into verified, discoverable listings that serious buyers can trust.</p>`,
+<p>Choose a plan on <strong>yukthi Properties → Seller Subscription</strong>, complete your profile, and post your first property. Turn your inventory into verified, discoverable listings that serious buyers can trust.</p>`,
 };
 
 /** Buyer guides + seller / listing guides for Admin → Blogs sample buttons */
@@ -314,5 +314,5 @@ export const SAMPLE_BLOG_ARTICLES = [
   { id: 'plots-vs-flats', label: 'Plots vs flats', post: SAMPLE_BLOG_POST_4 },
   { id: 'how-to-post', label: 'How to post property', post: SAMPLE_BLOG_POST_5 },
   { id: 'promote-listing', label: 'Promote your listing', post: SAMPLE_BLOG_POST_6 },
-  { id: 'why-sherla', label: 'Why post on Sherla', post: SAMPLE_BLOG_POST_7 },
+  { id: 'why-yukthi', label: 'Why post on yukthi', post: SAMPLE_BLOG_POST_7 },
 ];

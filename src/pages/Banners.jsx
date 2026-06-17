@@ -2,6 +2,7 @@
 import {
   Plus, Search, Edit2, Trash2, Image as ImageIcon, ExternalLink,
   Link2, Building2, Monitor, Smartphone, ListOrdered, Loader2,
+  KeyRound,
 } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
@@ -9,8 +10,10 @@ import DataTable from '../components/ui/DataTable';
 import Modal from '../components/ui/Modal';
 import Pagination from '../components/ui/Pagination';
 import SearchableSelect from '../components/ui/SearchableSelect';
+import Select from '../components/ui/Select';
 import DeleteModel from '../components/model/DeleteModel';
 import { TABLE_BADGE } from '../components/ui/tableBadges';
+import { apBtnAction, apBtnSecondary } from '../adminPanelTw';
 import {
   fetchBanners,
   createBanner,
@@ -22,14 +25,28 @@ import {
 } from '../redux/slices/bannerSlice';
 import { fetchProducts } from '../redux/slices/productsSlice';
 
-const FORM_LABEL = 'text-md font-semibold text-slate-600 block';
-const FORM_HINT = 'text-md font-medium text-slate-500 mt-1';
+const FORM_LABEL = 'block text-md font-semibold text-slate-500';
+const FORM_HINT = 'mt-1 text-md font-medium text-slate-400';
 const FORM_INPUT =
-  'w-full px-4 py-2.5 bg-white border border-slate-200 rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/10 outline-none transition-all text-md font-medium text-slate-800 placeholder:text-slate-400';
+  'w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 font-sans text-md font-medium text-slate-800 outline-none transition-all placeholder:font-normal placeholder:text-slate-400 focus:border-primary focus:ring-1 focus:ring-primary/20';
+
+const BANNER_POSITIONS = [
+  { value: 'hero', label: 'Hero slider' },
+  { value: 'home_top', label: 'Home — top strip' },
+  { value: 'home_section', label: 'Home — inline section' },
+  { value: 'home_bottom', label: 'Home — bottom' },
+];
+
+const selectFieldClass =
+  '!rounded-xl !border-slate-200 !bg-white hover:!border-slate-300 !py-2.5 !text-md !font-medium !font-sans !shadow-sm focus:!border-primary focus:!ring-1 focus:!ring-primary/20';
+
+const selectLabelClass = '!mb-1.5 !font-semibold !text-slate-500';
 
 const EMPTY_FORM = {
   _id: null,
   name: '',
+  key: '',
+  position: 'hero',
   linkType: 'property',
   destination: '',
   property: '',
@@ -47,6 +64,8 @@ const bannerToForm = (banner) => {
   return {
     _id: banner._id,
     name: banner.name || '',
+    key: banner.key || '',
+    position: banner.position || 'hero',
     linkType,
     destination: linkType === 'link' ? (banner.destination || '') : '',
     property: hasProperty
@@ -184,6 +203,8 @@ export default function Banners() {
   const buildPayload = () => {
     const fd = new FormData();
     fd.append('name', form.name.trim());
+    fd.append('key', form.key.trim().toLowerCase().replace(/\s+/g, '_'));
+    fd.append('position', form.position);
     fd.append('priority', String(form.priority));
     fd.append('status', form.isActive ? 'active' : 'inactive');
 
@@ -214,6 +235,8 @@ export default function Banners() {
     e.preventDefault();
 
     if (!form.name.trim()) return toast.error('Banner title is required');
+    if (!form.key.trim()) return toast.error('Banner key is required');
+    if (!form.position) return toast.error('Banner position is required');
     if (!form.imageWeb && !webFile) return toast.error('Website banner image is required');
     if (!form.imageMobile && !mobileFile) return toast.error('Mobile banner image is required');
     if (form.linkType === 'link' && !form.destination.trim()) {
@@ -294,6 +317,24 @@ export default function Banners() {
       cell: (row) => (
         <span className="text-md font-medium text-slate-600 truncate block" title={getTargetLabel(row)}>
           {getTargetLabel(row)}
+        </span>
+      ),
+    },
+    {
+      header: 'Key',
+      className: 'hidden lg:table-cell',
+      cell: (row) => (
+        <code className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-slate-600">
+          {row.key || '—'}
+        </code>
+      ),
+    },
+    {
+      header: 'Position',
+      className: 'hidden md:table-cell',
+      cell: (row) => (
+        <span className="text-md font-medium capitalize text-slate-600">
+          {BANNER_POSITIONS.find((p) => p.value === row.position)?.label || row.position || '—'}
         </span>
       ),
     },
@@ -435,9 +476,9 @@ export default function Banners() {
         title={form._id ? 'Edit banner' : 'Add banner'}
         size="xl"
       >
-        <form onSubmit={handleSave} className="space-y-6">
+        <form onSubmit={handleSave} className="space-y-6 font-sans">
           <div className="flex flex-row flex-nowrap items-end gap-4">
-            <div className="flex-1 min-w-0 space-y-1.5">
+            <div className="min-w-0 flex-1 space-y-1.5">
               <label className={FORM_LABEL}>Banner title</label>
               <input
                 type="text"
@@ -449,7 +490,7 @@ export default function Banners() {
               />
             </div>
 
-            <div className="shrink-0 w-[140px] space-y-1.5">
+            <div className="w-[140px] shrink-0 space-y-1.5">
               <label className={FORM_LABEL}>Priority</label>
               <div className="relative">
                 <ListOrdered size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -465,6 +506,34 @@ export default function Banners() {
                 />
               </div>
             </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="space-y-1.5">
+              <label className={FORM_LABEL}>Banner key</label>
+              <div className="relative">
+                <KeyRound size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  required
+                  className={`${FORM_INPUT} pl-10`}
+                  placeholder="e.g. hero_promo_1"
+                  value={form.key}
+                  onChange={(e) => setForm((f) => ({ ...f, key: e.target.value }))}
+                />
+              </div>
+              <p className={FORM_HINT}>Unique identifier used on the website</p>
+            </div>
+
+            <Select
+              label="Position"
+              value={form.position}
+              onChange={(e) => setForm((f) => ({ ...f, position: e.target.value }))}
+              options={BANNER_POSITIONS}
+              className={selectFieldClass}
+              labelClassName={selectLabelClass}
+              containerClassName="space-y-0"
+            />
           </div>
 
           <div className="flex flex-row flex-nowrap items-end gap-4">
@@ -577,18 +646,14 @@ export default function Banners() {
             </div>
           </div> */}
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
-            <button
-              type="button"
-              onClick={() => setIsModalOpen(false)}
-              className="px-4 py-2 border border-slate-200 bg-white rounded-md text-md font-bold text-slate-500 hover:bg-slate-50"
-            >
+          <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
+            <button type="button" onClick={() => setIsModalOpen(false)} className={apBtnSecondary}>
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="btn-page-action font-bold gap-2 disabled:opacity-50"
+              className={`${apBtnAction} disabled:opacity-50`}
             >
               {isSaving && <Loader2 size={14} className="animate-spin" />}
               {form._id ? 'Update banner' : 'Create banner'}

@@ -24,12 +24,7 @@ import Categories from './pages/Categories';
 import Support from './pages/Support';
 import SupportDetails from './pages/SupportDetails';
 import Reviews from './pages/Reviews';
-import StaffRoles from './pages/StaffRoles';
-import StaffMembers from './pages/StaffMembers';
 import Banners from './pages/Banners';
-import BannerSubscriptionPlans from './pages/BannerSubscriptionPlans';
-import BannerOrders from './pages/BannerOrders';
-import BannerApprovals from './pages/BannerApprovals';
 import Transactions from './pages/Transactions';
 import Login from './pages/Login';
 import Sections from './pages/Sections';
@@ -146,13 +141,8 @@ export default function App() {
             <Route path="support/details/:id" element={<SupportDetails />} />
             <Route path="banners" element={<Navigate to="/banners/admin" replace />} />
             <Route path="banners/admin" element={<Banners />} />
-            <Route path="banners/subscription-plan" element={<BannerSubscriptionPlans />} />
-            <Route path="banners/order" element={<BannerOrders />} />
-            <Route path="banners/approve" element={<BannerApprovals />} />
             <Route path="sections" element={<Sections />} />
             <Route path="reviews" element={<Reviews />} />
-            <Route path="staff/roles" element={<StaffRoles />} />
-            <Route path="staff/members" element={<StaffMembers />} />
           </Route>
         </Routes>
       </BrowserRouter>

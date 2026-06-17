@@ -221,7 +221,7 @@ const emptyForm = () => ({
   id: null,
   title: '',
   priority: 100,
-  author: 'Sherla Editorial',
+  author: 'yukthi Editorial',
   heroSource: 'url',
   heroFile: null,
   imageBase: '',

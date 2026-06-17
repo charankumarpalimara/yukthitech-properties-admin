@@ -2,12 +2,37 @@ import { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { toggleSidebar } from '../../redux/slices/uiSlice';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronDown, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { navItems } from '../../config/navConfig';
-import { filterNavItems } from '../../utils/authPermissions';
-import useAuth from '../../hooks/useAuth';
-import { getDefaultHomePath } from '../../utils/authPermissions';
 import LogoIcon from '../brand/LogoIcon';
+
+const ICON_STROKE = 1.75;
+
+function NavIcon({ icon: Icon, active, child = false }) {
+  if (child) {
+    return (
+      <span
+        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition-colors ${
+          active ? 'bg-primary/10 text-primary' : 'bg-slate-100 text-slate-500'
+        }`}
+      >
+        <Icon size={14} strokeWidth={ICON_STROKE} />
+      </span>
+    );
+  }
+
+  return (
+    <span
+      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
+        active
+          ? 'bg-white/15 text-white'
+          : 'bg-[#F0F7F4] text-primary group-hover:bg-primary/10'
+      }`}
+    >
+      <Icon size={17} strokeWidth={ICON_STROKE} />
+    </span>
+  );
+}
 
 const SidebarItem = ({ item, collapsed }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -15,7 +40,7 @@ const SidebarItem = ({ item, collapsed }) => {
 
   const Icon = item.icon;
   const hasChildren = !!item.children;
-  const isChildrenActive = hasChildren && item.children.some((child) => location.pathname.startsWith(child.path));
+  const isChildrenActive = hasChildren && item.children.some(child => location.pathname.startsWith(child.path));
 
   useEffect(() => {
     if (isChildrenActive && !collapsed) {
@@ -29,14 +54,25 @@ const SidebarItem = ({ item, collapsed }) => {
         to={item.path}
         end={item.path === '/'}
         className={({ isActive }) =>
-          `sidebar-nav-item ${isActive ? 'sidebar-nav-item--active' : 'sidebar-nav-item--inactive'} ${
+          `group sidebar-nav-item ${isActive ? 'sidebar-nav-item--active' : 'sidebar-nav-item--inactive'} ${
             collapsed ? 'justify-center px-0' : ''
           }`
         }
         title={collapsed ? item.label : ''}
       >
-        <Icon size={18} className="flex-shrink-0" />
-        {!collapsed && <span>{item.label}</span>}
+        {({ isActive }) => (
+          <>
+            {collapsed ? (
+              <Icon size={18} strokeWidth={ICON_STROKE} className="shrink-0" />
+            ) : (
+              <NavIcon icon={Icon} active={isActive} />
+            )}
+            {!collapsed && <span>{item.label}</span>}
+            {!collapsed && isActive && (
+              <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#C5A880]" aria-hidden />
+            )}
+          </>
+        )}
       </NavLink>
     );
   }
@@ -46,18 +82,25 @@ const SidebarItem = ({ item, collapsed }) => {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`sidebar-nav-item ${isChildrenActive ? 'sidebar-nav-parent--active' : 'sidebar-nav-item--inactive'} ${
-          collapsed ? 'justify-center px-0' : ''
-        }`}
+        className={`group sidebar-nav-item ${
+          isChildrenActive ? 'sidebar-nav-parent--active' : 'sidebar-nav-item--inactive'
+        } ${collapsed ? 'justify-center px-0' : ''}`}
         title={collapsed ? item.label : ''}
       >
-        <Icon size={18} className="flex-shrink-0" />
+        {collapsed ? (
+          <Icon size={18} strokeWidth={ICON_STROKE} className="shrink-0" />
+        ) : (
+          <NavIcon icon={Icon} active={isChildrenActive} />
+        )}
         {!collapsed && (
           <>
             <span className="flex-1 text-left">{item.label}</span>
-            <ChevronRight
-              size={14}
-              className={`transition-transform duration-300 ${isOpen ? 'rotate-90' : ''}`}
+            <ChevronDown
+              size={15}
+              strokeWidth={ICON_STROKE}
+              className={`shrink-0 opacity-70 transition-transform duration-300 ${
+                isOpen ? 'rotate-180' : ''
+              }`}
             />
           </>
         )}
@@ -69,8 +112,8 @@ const SidebarItem = ({ item, collapsed }) => {
             isOpen ? 'mt-1 max-h-[500px] opacity-100' : 'max-h-0 opacity-0'
           }`}
         >
-          <div className="flex flex-col gap-1 pl-4 pr-1">
-            {item.children.map((child) => {
+          <div className="flex flex-col gap-1 pl-3 pr-1">
+            {item.children.map(child => {
               const ChildIcon = child.icon;
               return (
                 <NavLink
@@ -80,8 +123,12 @@ const SidebarItem = ({ item, collapsed }) => {
                     `sidebar-nav-child ${isActive ? 'sidebar-nav-child--active' : 'sidebar-nav-child--inactive'}`
                   }
                 >
-                  <ChildIcon size={15} className="flex-shrink-0" />
-                  <span>{child.label}</span>
+                  {({ isActive }) => (
+                    <>
+                      <NavIcon icon={ChildIcon} active={isActive} child />
+                      <span>{child.label}</span>
+                    </>
+                  )}
                 </NavLink>
               );
             })}
@@ -122,10 +169,7 @@ function SidebarBrand({ collapsed }) {
 
 export default function Sidebar() {
   const dispatch = useDispatch();
-  const collapsed = useSelector((s) => s.ui.sidebarCollapsed);
-  const { user, homePath } = useAuth();
-  const visibleNavItems = filterNavItems(navItems, user);
-  const logoPath = homePath || getDefaultHomePath(user);
+  const collapsed = useSelector(s => s.ui.sidebarCollapsed);
 
   return (
     <aside
@@ -134,7 +178,7 @@ export default function Sidebar() {
       }`}
     >
       <NavLink
-        to={logoPath}
+        to="/"
         end
         title="Home"
         className={({ isActive }) =>
@@ -152,7 +196,7 @@ export default function Sidebar() {
             Main Menu
           </p>
         )}
-        {visibleNavItems.map((item, index) => (
+        {navItems.map((item, index) => (
           <SidebarItem key={item.path || item.label || index} item={item} collapsed={collapsed} />
         ))}
       </nav>
@@ -161,9 +205,16 @@ export default function Sidebar() {
         <button
           type="button"
           onClick={() => dispatch(toggleSidebar())}
-          className="flex w-full items-center justify-center gap-2 rounded-lg py-2 text-xs text-slate-500 transition-all duration-150 hover:bg-[#f0f7f4] hover:text-[#023526]"
+          className="flex w-full items-center justify-center gap-2 rounded-lg py-2.5 text-xs font-semibold text-slate-500 transition-all duration-150 hover:bg-[#f0f7f4] hover:text-[#023526]"
         >
-          {collapsed ? <ChevronRight size={14} /> : <><ChevronLeft size={14} /><span>Collapse</span></>}
+          {collapsed ? (
+            <PanelLeftOpen size={16} strokeWidth={ICON_STROKE} />
+          ) : (
+            <>
+              <PanelLeftClose size={16} strokeWidth={ICON_STROKE} />
+              <span>Collapse</span>
+            </>
+          )}
         </button>
       </div>
     </aside>

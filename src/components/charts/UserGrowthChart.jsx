@@ -1,32 +1,109 @@
-﻿import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+﻿import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Legend,
+} from 'recharts';
+import {
+  CHART_COLORS,
+  axisTick,
+  chartMargin,
+  gridProps,
+  ChartTooltip,
+  formatCountAxis,
+} from './chartTheme.jsx';
 
-const CustomTooltip = ({ active, payload, label }) => {
-  if (active && payload?.length) {
+export default function UserGrowthChart({ data, height = 280 }) {
+  if (!data?.length) {
     return (
-      <div className="bg-white border border-border rounded-lg shadow-card p-3 text-md">
-        <p className="font-semibold text-slate-700 mb-1">{label}</p>
-        {payload.map((p, i) => (
-          <p key={i} style={{ color: p.color }}>
-            {p.name}: <span className="font-medium">{p.value.toLocaleString()}</span>
-          </p>
-        ))}
+      <div className="flex items-center justify-center text-md text-slate-400" style={{ height }}>
+        No user growth data for this period
       </div>
     );
   }
-  return null;
-};
 
-export default function UserGrowthChart({ data }) {
+  const latest = data[data.length - 1];
+  const newUsersTotal = data.reduce((sum, row) => sum + (row.newUsers || 0), 0);
+
   return (
-    <ResponsiveContainer width="100%" height={190}>
-      <LineChart data={data} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
-        <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
-        <YAxis tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} tickFormatter={v => `${(v / 1000).toFixed(0)}K`} />
-        <Tooltip content={<CustomTooltip />} />
-        <Line type="monotone" dataKey="users" name="Total Users" stroke="#2E353A" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
-        <Line type="monotone" dataKey="newUsers" name="New Users" stroke="#C5A880" strokeWidth={2} strokeDasharray="4 2" dot={false} activeDot={{ r: 4 }} />
-      </LineChart>
-    </ResponsiveContainer>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-end gap-6 px-1">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Total users</p>
+          <p className="text-lg font-bold tabular-nums text-slate-900">
+            {(latest?.users || 0).toLocaleString()}
+          </p>
+        </div>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">New this period</p>
+          <p className="text-lg font-bold tabular-nums text-[#9C7F56]">
+            +{newUsersTotal.toLocaleString()}
+          </p>
+        </div>
+      </div>
+
+      <ResponsiveContainer width="100%" height={height}>
+        <AreaChart data={data} margin={{ ...chartMargin, bottom: 4 }}>
+          <defs>
+            <linearGradient id="dashboardUsersTotal" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={CHART_COLORS.dark} stopOpacity={0.12} />
+              <stop offset="100%" stopColor={CHART_COLORS.dark} stopOpacity={0} />
+            </linearGradient>
+            <linearGradient id="dashboardUsersNew" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={CHART_COLORS.gold} stopOpacity={0.28} />
+              <stop offset="100%" stopColor={CHART_COLORS.gold} stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid {...gridProps} />
+          <XAxis dataKey="month" tick={axisTick} axisLine={false} tickLine={false} dy={8} />
+          <YAxis
+            tick={axisTick}
+            axisLine={false}
+            tickLine={false}
+            tickFormatter={formatCountAxis}
+            width={44}
+            dx={-4}
+          />
+          <Tooltip
+            content={
+              <ChartTooltip formatter={v => Number(v).toLocaleString()} />
+            }
+            cursor={{ stroke: CHART_COLORS.grid, strokeWidth: 1 }}
+          />
+          <Legend
+            verticalAlign="top"
+            align="right"
+            height={28}
+            iconType="circle"
+            iconSize={8}
+            wrapperStyle={{ fontSize: 12, fontWeight: 600, paddingBottom: 8 }}
+          />
+          <Area
+            type="monotone"
+            dataKey="users"
+            name="Total users"
+            stroke={CHART_COLORS.dark}
+            strokeWidth={2.5}
+            fill="url(#dashboardUsersTotal)"
+            dot={false}
+            activeDot={{ r: 5, fill: CHART_COLORS.dark, stroke: '#fff', strokeWidth: 2 }}
+          />
+          <Area
+            type="monotone"
+            dataKey="newUsers"
+            name="New users"
+            stroke={CHART_COLORS.goldDark}
+            strokeWidth={2.5}
+            fill="url(#dashboardUsersNew)"
+            dot={false}
+            activeDot={{ r: 5, fill: CHART_COLORS.goldDark, stroke: '#fff', strokeWidth: 2 }}
+          />
+        </AreaChart>
+      </ResponsiveContainer>
+    </div>
   );
 }

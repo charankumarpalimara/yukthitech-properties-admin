@@ -16,8 +16,6 @@ const persistUser = (user) => {
 const applyUserToState = (state, user) => {
   state.user = user;
   state.accountType = user?.accountType || user?.type || 'admin';
-  state.permissions = user?.permissions ?? null;
-  state.isFullAccess = user?.isFullAccess === true || state.accountType === 'admin';
   persistUser(user);
 };
 // ─── Send OTP ────────────────────────────────────────────────────────────────
@@ -64,7 +62,7 @@ export const verifyOtp = createAsyncThunk(
   }
 );
 
-// ─── Get current user (profile + permissions) ─────────────────────────────────
+// ─── Get current user profile ─────────────────────────────────────────────────
 export const fetchMe = createAsyncThunk(
   'auth/fetchMe',
   async (_, { rejectWithValue }) => {
@@ -152,24 +150,6 @@ const authSlice = createSlice({
         return 'admin';
       }
     })(),
-    permissions: (() => {
-      try {
-        const saved = localStorage.getItem('adminUser');
-        const u = saved ? JSON.parse(saved) : null;
-        return u?.permissions ?? null;
-      } catch {
-        return null;
-      }
-    })(),
-    isFullAccess: (() => {
-      try {
-        const saved = localStorage.getItem('adminUser');
-        const u = saved ? JSON.parse(saved) : null;
-        return u?.isFullAccess === true || u?.accountType === 'admin' || u?.type === 'admin';
-      } catch {
-        return true;
-      }
-    })(),
     meLoaded: false,
     meLoading: false,
     isLoading: false,
@@ -183,8 +163,6 @@ const authSlice = createSlice({
       state.token = null;
       state.isAdminAuth = false;
       state.accountType = 'admin';
-      state.permissions = null;
-      state.isFullAccess = true;
       state.meLoaded = false;
       state.meLoading = false;
       state.otpSent = false;

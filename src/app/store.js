@@ -7,13 +7,9 @@ import reportsReducer from '../redux/slices/reportsSlice';
 import uiReducer from '../redux/slices/uiSlice';
 import categoryReducer from '../redux/slices/categorySlice';
 import supportReducer from '../redux/slices/supportSlice';
-import roleReducer from '../redux/slices/roleSlice';
-import staffReducer from '../redux/slices/staffSlice';
 import testimonialReducer from '../redux/slices/testimonialSlice';
 import sectionsReducer from '../redux/slices/sectionSlice';
 import bannerReducer from '../redux/slices/bannerSlice';
-import bannerSubscriptionReducer from '../redux/slices/bannerSubscriptionSlice';
-import bannerOrderReducer from '../redux/slices/bannerOrderSlice';
 import cityReducer from '../redux/slices/citySlice';
 import authReducer from '../redux/slices/authSlice';
 import pagesReducer from '../redux/slices/pagesSlice';
@@ -33,13 +29,9 @@ export const store = configureStore({
     ui: uiReducer,
     categories: categoryReducer,
     tickets: supportReducer,
-    roles: roleReducer,
-    staff: staffReducer,
     testimonial: testimonialReducer,
     sections: sectionsReducer,
     banners: bannerReducer,
-    bannerSubscription: bannerSubscriptionReducer,
-    bannerOrders: bannerOrderReducer,
     cities: cityReducer,
     pages: pagesReducer,
     blogs: blogsReducer,

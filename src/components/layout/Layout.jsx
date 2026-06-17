@@ -4,7 +4,6 @@ import { useSelector } from 'react-redux';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
 import AuthBootstrap from '../auth/AuthBootstrap';
-import PermissionGate from '../auth/PermissionGate';
 
 export default function Layout() {
   const collapsed = useSelector(s => s.ui.sidebarCollapsed);
@@ -27,9 +26,7 @@ export default function Layout() {
           className={`transition-all duration-500 ease-in-out pt-20 min-h-screen ${collapsed ? 'ml-20' : 'ml-64'}`}
         >
           <div className="p-5 animate-fade-in">
-            <PermissionGate>
-              <Outlet />
-            </PermissionGate>
+            <Outlet />
           </div>
         </main>
       </div>

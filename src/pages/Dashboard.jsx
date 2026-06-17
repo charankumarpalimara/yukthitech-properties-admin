@@ -34,15 +34,21 @@ const ACTIVITY_STYLES = {
   property: { icon: Building2, bg: 'bg-emerald-50 text-emerald-600' },
 };
 
-function Panel({ eyebrow, title, action, children, bodyClass = 'p-5' }) {
+function Panel({ eyebrow, title, subtitle, action, children, bodyClass = 'p-5', accent }) {
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      {accent && (
+        <div className="h-0.5 bg-gradient-to-r from-primary via-[#034432] to-[#C5A880]" />
+      )}
       <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
         <div>
           {eyebrow && (
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{eyebrow}</p>
           )}
           <h3 className="text-md font-bold text-slate-900">{title}</h3>
+          {subtitle && (
+            <p className="mt-0.5 text-md font-medium text-slate-500">{subtitle}</p>
+          )}
         </div>
         {action}
       </div>
@@ -86,11 +92,14 @@ function DashboardSkeleton() {
           <div key={i} className="h-[120px] rounded-xl bg-slate-100" />
         ))}
       </div>
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="h-[360px] rounded-xl bg-slate-100 lg:col-span-2" />
-        <div className="h-[360px] rounded-xl bg-slate-100" />
+      <div className="grid gap-6 lg:grid-cols-12">
+        <div className="h-[360px] rounded-xl bg-slate-100 lg:col-span-8" />
+        <div className="h-[360px] rounded-xl bg-slate-100 lg:col-span-4" />
       </div>
-      <div className="h-[280px] rounded-xl bg-slate-100" />
+      <div className="grid gap-6 lg:grid-cols-12">
+        <div className="h-[340px] rounded-xl bg-slate-100 lg:col-span-7" />
+        <div className="h-[340px] rounded-xl bg-slate-100 lg:col-span-5" />
+      </div>
     </div>
   );
 }
@@ -207,7 +216,8 @@ export default function Dashboard() {
         <div className="h-1 bg-gradient-to-r from-primary via-[#034432] to-[#C5A880]" />
         <div className="flex flex-col gap-4 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-xl font-bold text-slate-900">Dashboard Overview</h1>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Overview</p>
+            <h1 className="text-xl font-bold text-slate-900">Dashboard</h1>
             <p className="mt-1 text-md font-medium text-slate-500">
               Live analytics for revenue, users, properties, and subscriptions
             </p>
@@ -342,63 +352,86 @@ export default function Dashboard() {
             )}
           </Panel>
 
-          {/* Charts — 2/3 + 1/3 layout */}
-          <div className="grid gap-6 lg:grid-cols-3">
-            <div className="space-y-6 lg:col-span-2">
+          {/* Charts — revenue + subscriptions */}
+          <div className="grid gap-6 lg:grid-cols-12">
+            <div className="lg:col-span-8">
               <Panel
+                accent
                 eyebrow="Revenue"
                 title="Market performance"
+                subtitle="Monthly subscription revenue trend"
+                bodyClass="bg-gradient-to-b from-slate-50/80 to-white p-5"
                 action={
                   analytics?.revenueMomentum ? (
-                    <span className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold ${
-                      momentumDown ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'
+                    <span className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-bold ${
+                      momentumDown
+                        ? 'border-rose-100 bg-rose-50 text-rose-600'
+                        : 'border-emerald-100 bg-emerald-50 text-emerald-600'
                     }`}>
                       <Activity size={12} />
-                      {analytics.revenueMomentum}
+                      {analytics.revenueMomentum} momentum
                     </span>
                   ) : null
                 }
               >
-                <div className="min-h-[280px]">
-                  <RevenueChart data={revenueData} />
-                </div>
-              </Panel>
-
-              <Panel eyebrow="Growth" title="User acquisition" bodyClass="p-4">
-                <div className="min-h-[220px]">
-                  <UserGrowthChart data={userGrowthData} />
-                </div>
+                <RevenueChart data={revenueData} height={320} />
               </Panel>
             </div>
 
-            <div className="space-y-6">
-              <Panel eyebrow="Plans" title="Subscription mix" bodyClass="flex min-h-[260px] items-center justify-center p-4">
+            <div className="lg:col-span-4">
+              <Panel
+                eyebrow="Plans"
+                title="Subscription mix"
+                subtitle="Active plan distribution"
+                bodyClass="p-5"
+              >
                 <SubscriptionPieChart data={subscriptionPieData} />
               </Panel>
+            </div>
+          </div>
 
+          {/* User growth + activity */}
+          <div className="grid gap-6 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <Panel
+                eyebrow="Growth"
+                title="User acquisition"
+                subtitle="Total vs new sign-ups by month"
+                bodyClass="bg-gradient-to-b from-slate-50/80 to-white p-5"
+              >
+                <UserGrowthChart data={userGrowthData} height={300} />
+              </Panel>
+            </div>
+
+            <div className="lg:col-span-5">
               <Panel eyebrow="Activity" title="Recent events" bodyClass="p-0">
-                <div className="max-h-[320px] divide-y divide-slate-100 overflow-y-auto">
+                <div className="max-h-[380px] overflow-y-auto">
                   {recentActivity.length === 0 ? (
-                    <p className="px-5 py-10 text-center text-md text-slate-400">No recent activity</p>
+                    <p className="px-5 py-12 text-center text-md text-slate-400">No recent activity</p>
                   ) : (
-                    recentActivity.map(item => {
-                      const config = ACTIVITY_STYLES[item.type] || ACTIVITY_STYLES.new_user;
-                      const Icon = config.icon;
-                      return (
-                        <div key={item.id} className="flex gap-3 px-5 py-3.5 hover:bg-slate-50/60">
-                          <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${config.bg}`}>
-                            <Icon size={14} />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <p className="text-md font-medium leading-snug text-slate-700">{item.message}</p>
-                            <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-slate-400">
-                              <Clock size={10} />
-                              {item.time}
-                            </p>
-                          </div>
-                        </div>
-                      );
-                    })
+                    <div className="relative px-5 py-4">
+                      <div className="absolute bottom-4 left-[2.35rem] top-4 w-px bg-slate-200" />
+                      <div className="space-y-1">
+                        {recentActivity.map(item => {
+                          const config = ACTIVITY_STYLES[item.type] || ACTIVITY_STYLES.new_user;
+                          const Icon = config.icon;
+                          return (
+                            <div key={item.id} className="relative flex gap-3 rounded-xl py-3 pl-0 pr-2 transition-colors hover:bg-slate-50/80">
+                              <div className={`relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-4 ring-white ${config.bg}`}>
+                                <Icon size={15} />
+                              </div>
+                              <div className="min-w-0 flex-1 pt-0.5">
+                                <p className="text-md font-medium leading-snug text-slate-700">{item.message}</p>
+                                <p className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-slate-400">
+                                  <Clock size={11} />
+                                  {item.time}
+                                </p>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
                   )}
                 </div>
               </Panel>
@@ -406,7 +439,12 @@ export default function Dashboard() {
           </div>
 
           {/* Top cities — full width table */}
-          <Panel eyebrow="Geography" title="Top cities by listings" bodyClass="p-0">
+          <Panel
+            eyebrow="Geography"
+            title="Top cities by listings"
+            subtitle="Market share and revenue by location"
+            bodyClass="p-0"
+          >
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] text-left">
                 <thead>
@@ -416,46 +454,52 @@ export default function Dashboard() {
                     <th className="px-5 py-3 text-xs font-bold uppercase tracking-wider text-slate-500">Listings</th>
                     <th className="px-5 py-3 text-xs font-bold uppercase tracking-wider text-slate-500">Revenue</th>
                     <th className="px-5 py-3 text-xs font-bold uppercase tracking-wider text-slate-500">Growth</th>
-                    <th className="px-5 py-3 text-xs font-bold uppercase tracking-wider text-slate-500">Share</th>
+                    <th className="px-5 py-3 text-xs font-bold uppercase tracking-wider text-slate-500">Market share</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {topCities?.slice(0, 6)?.map((city, i) => {
                     const pct = Math.round((city.listings / maxListings) * 100);
                     return (
-                      <tr key={city.city} className="hover:bg-slate-50/50">
+                      <tr key={city.city} className="transition-colors hover:bg-slate-50/60">
                         <td className="px-5 py-4">
-                          <span className="text-md font-bold tabular-nums text-slate-300">0{i + 1}</span>
+                          <span className={`inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold tabular-nums ${
+                            i === 0
+                              ? 'bg-[#F3EDE2] text-[#604B30]'
+                              : 'bg-slate-100 text-slate-400'
+                          }`}>
+                            {i + 1}
+                          </span>
                         </td>
                         <td className="px-5 py-4">
                           <div className="flex items-center gap-2.5">
-                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/5 text-primary">
-                              <MapPin size={14} />
+                            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F0F7F4] text-primary ring-1 ring-primary/10">
+                              <MapPin size={15} />
                             </div>
                             <span className="font-semibold text-slate-800">{city.city}</span>
                           </div>
                         </td>
-                        <td className="px-5 py-4 text-md font-semibold tabular-nums text-slate-700">
+                        <td className="px-5 py-4 text-md font-bold tabular-nums text-slate-700">
                           {city.listings.toLocaleString()}
                         </td>
                         <td className="px-5 py-4">
                           <TablePrice>{city.revenue}</TablePrice>
                         </td>
                         <td className="px-5 py-4">
-                          <span className="inline-flex rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">
+                          <span className="inline-flex rounded-lg border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
                             {city.growth}
                           </span>
                         </td>
                         <td className="px-5 py-4">
-                          <div className="flex items-center gap-3">
-                            <div className="h-2 w-24 overflow-hidden rounded-full bg-slate-100">
+                          <div className="flex min-w-[140px] items-center gap-3">
+                            <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
                               <div
-                                className="h-full rounded-full bg-primary transition-all duration-500"
+                                className="h-full rounded-full bg-gradient-to-r from-primary to-[#C5A880] transition-all duration-700"
                                 style={{ width: `${pct}%` }}
                               />
                             </div>
-                            <span className="text-md font-semibold tabular-nums text-slate-500">
-                              {(pct * 0.4).toFixed(1)}%
+                            <span className="w-10 text-right text-md font-bold tabular-nums text-slate-600">
+                              {pct}%
                             </span>
                           </div>
                         </td>

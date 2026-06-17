@@ -21,6 +21,16 @@ import {
     getDevelopmentShare,
     isLandForDevelopmentType,
 } from '../utils/developmentShare';
+import {
+    DetailPanel,
+    SectionTitle,
+    AlertBanner,
+    SpecRow,
+    InfoField,
+    StatPill,
+    STATUS_BADGE,
+} from '../components/properties/PropertyDetailsUi';
+import { apBtnAction, apBtnSecondary } from '../adminPanelTw';
 
 const isPdfUrl = (url) => /\.pdf(\?|#|$)/i.test(url || '') || /\/raw\/upload\//i.test(url || '');
 
@@ -71,29 +81,29 @@ const PropertyDetails = () => {
     const onBack = () => navigate(-1);
 
     if (loading) return (
-        <div className="flex flex-col items-center justify-center h-[60vh] bg-slate-50 rounded-xl border border-slate-200">
-            <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin mb-4" />
-            <p className="text-md text-slate-500 font-bold uppercase tracking-widest">Infiltrating Asset Data...</p>
+        <div className="flex h-[60vh] flex-col items-center justify-center rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-primary/15 border-t-primary" />
+            <p className="text-md font-semibold text-slate-500">Loading property details…</p>
         </div>
     );
 
     if (!product) return (
-        <div className="flex flex-col items-center justify-center h-[60vh] bg-slate-50 rounded-xl border border-slate-200">
-            <Building size={48} className="text-slate-300 mb-4" />
-            <h3 className="text-xl font-bold text-slate-800 tracking-tight">Asset Not Found</h3>
-            <p className="text-md text-slate-500 font-medium mt-2 mb-6">The requested property does not exist or has been removed.</p>
-            <button onClick={onBack} className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 shadow-sm rounded-lg text-md font-bold uppercase tracking-wider text-slate-700 hover:bg-slate-50 transition-all">
-                <ArrowLeft size={14} /> Return to Directory
+        <div className="flex h-[60vh] flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 text-center shadow-sm">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                <Building size={28} />
+            </div>
+            <h3 className="text-xl font-bold text-slate-900">Property not found</h3>
+            <p className="mt-2 max-w-sm text-md font-medium text-slate-500">
+                This listing may have been removed or the link is invalid.
+            </p>
+            <button type="button" onClick={onBack} className={`${apBtnSecondary} mt-6 gap-2`}>
+                <ArrowLeft size={15} />
+                Back to listings
             </button>
         </div>
     );
 
-    const statusColors = {
-        verified: 'bg-emerald-50 text-emerald-600 border-emerald-100',
-        rejected: 'bg-rose-50 text-rose-600 border-rose-100',
-        processing: 'bg-primary-50 text-primary border-primary/20',
-        pending: 'bg-primary-50 text-primary border-primary/20'
-    };
+    const statusBadgeClass = STATUS_BADGE[product.status] || STATUS_BADGE.pending;
 
     const propertyTypeName = product.propertyType?.name;
     const isLandForDevelopment = isLandForDevelopmentType(propertyTypeName);
@@ -107,105 +117,92 @@ const PropertyDetails = () => {
     const heroPurpose = product.propertyPurpose || product.purpose;
 
     return (
-        <div className="space-y-2">
-            {/* Navigation Header */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-white px-6 py-4 rounded-lg border border-slate-200 shadow-sm gap-4">
-                <div className="flex items-center gap-4">
-                    <button
-                        onClick={onBack}
-                        className="flex items-center h-9 w-9 border border-slate-200 rounded-md justify-center hover:bg-slate-50 transition-all text-slate-500 shadow-sm"
-                    >
-                        <ArrowLeft size={18} />
-                    </button>
-                    <div className="h-4 w-px bg-slate-200 mx-1 hidden sm:block" />
-                    <div className="min-w-0">
-                        <h2 className="text-xl font-semibold text-slate-900 tracking-tight truncate">
-                            {product.projectName || product.location?.projectName}
-                        </h2>
-                        <div className="flex flex-wrap items-center gap-2 mt-2">
-                            <span
-                                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize border ${
-                                    statusColors[product.status] || statusColors.pending
-                                }`}
-                            >
-                                {product.status}
-                            </span>
-                            {product.completionPercentage !== undefined && product.completionPercentage !== null && (
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/80">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" aria-hidden />
-                                    {product.completionPercentage}% complete
+        <div className="space-y-6 pb-20">
+            {/* Page header */}
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                <div className="h-1 bg-gradient-to-r from-primary via-[#034432] to-[#C5A880]" />
+                <div className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex min-w-0 items-start gap-4">
+                        <button
+                            type="button"
+                            onClick={onBack}
+                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition-all hover:border-primary/30 hover:bg-[#F0F7F4] hover:text-primary"
+                        >
+                            <ArrowLeft size={18} strokeWidth={1.75} />
+                        </button>
+                        <div className="min-w-0">
+                            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Property details</p>
+                            <h1 className="truncate text-xl font-bold text-slate-900">
+                                {product.projectName || product.location?.projectName}
+                            </h1>
+                            <div className="mt-2 flex flex-wrap items-center gap-2">
+                                <span className={`inline-flex items-center rounded-lg border px-2.5 py-1 text-xs font-bold capitalize ${statusBadgeClass}`}>
+                                    {product.status}
                                 </span>
-                            )}
+                                {product.completionPercentage != null && (
+                                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
+                                        {product.completionPercentage}% complete
+                                    </span>
+                                )}
+                                {propertyTypeName && (
+                                    <span className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-600">
+                                        {propertyTypeName}
+                                    </span>
+                                )}
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                {!isEditing && (product.status === 'pending' || product.status === 'inactive') && (
-                    <div className="flex items-center gap-2 w-full sm:w-auto">
-                        {/* <button
-                            onClick={() => setIsEditing(true)}
-                            className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-lg text-md font-bold uppercase tracking-wider text-slate-600 hover:bg-slate-50 transition-all shadow-sm"
-                        >
-                            <Edit3 size={14} /> Edit Listing
-                        </button> */}
-                        <div className="h-8 w-px bg-slate-200 mx-1 hidden sm:block" />
-                        <button
-                            onClick={() => {
-                                setScheduleOption('immediate');
-                                setScheduledDate(toDatetimeLocalValue(new Date()));
-                                setApproveModal({ type: 'verified', reason: '' });
-                            }}
-                            className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg text-md font-bold uppercase tracking-wider hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-100"
-                        >
-                            <CheckCircle size={14} /> Approve
-                        </button>
-                        {/* <button
-                            onClick={() => setStatusConfirm({ type: 'verified', reason: '' })}
-                            className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg text-md font-bold uppercase tracking-wider hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-100"
-                        >
-                            <CheckCircle size={14} /> Approve
-                        </button> */}
-                        <button
-                            onClick={() => setStatusConfirm({ type: 'rejected', reason: '' })}
-                            className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 bg-rose-600 text-white rounded-lg text-md font-bold uppercase tracking-wider hover:bg-rose-700 transition-all shadow-lg shadow-rose-100"
-                        >
-                            <XCircle size={14} /> Reject
-                        </button>
-                    </div>
-                )}
+                    {!isEditing && (product.status === 'pending' || product.status === 'inactive') && (
+                        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setScheduleOption('immediate');
+                                    setScheduledDate(toDatetimeLocalValue(new Date()));
+                                    setApproveModal({ type: 'verified', reason: '' });
+                                }}
+                                className={`${apBtnAction} flex-1 bg-emerald-600 hover:bg-emerald-700 sm:flex-none`}
+                            >
+                                <CheckCircle size={15} />
+                                Approve
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setStatusConfirm({ type: 'rejected', reason: '' })}
+                                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-md font-bold text-rose-700 transition-all hover:bg-rose-100 sm:flex-none"
+                            >
+                                <XCircle size={15} />
+                                Reject
+                            </button>
+                        </div>
+                    )}
+                </div>
             </div>
 
             {isEditing ? (
-                <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-                    <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-                        <div className="px-6 py-4 bg-slate-50/50 border-b border-slate-200 flex justify-between items-center">
-                            <h3 className="text-md font-bold uppercase tracking-widest text-slate-900 flex items-center gap-2">
-                                <Edit3 size={14} className="text-primary" /> Asset Refinement Mode
-                            </h3>
-                            <button onClick={() => setIsEditing(false)} className="text-md font-bold uppercase tracking-wider text-slate-400 hover:text-slate-900 transition-all">
-                                Cancel & Exit
-                            </button>
-                        </div>
-                        <PropertyForm initialData={product} />
-                    </div>
-                </div>
+                <DetailPanel
+                    accent
+                    eyebrow="Edit mode"
+                    title="Refine listing"
+                    action={
+                        <button type="button" onClick={() => setIsEditing(false)} className={apBtnSecondary}>
+                            Cancel
+                        </button>
+                    }
+                    bodyClass="p-0"
+                >
+                    <PropertyForm initialData={product} />
+                </DetailPanel>
             ) : (
                 <>
-                    <div className="flex flex-col gap-6 animate-in fade-in duration-500">
-                        {/* Status Banners (Full Width) */}
-                        <div className="space-y-4">
+                    <div className="flex flex-col gap-6">
+                        {/* Status alerts */}
+                        <div className="space-y-3">
                             {product.status === 'rejected' && (
-                                <div className="rounded-lg border border-rose-100 bg-rose-50/80 p-4 flex gap-3">
-                                    <div className="w-9 h-9 rounded-lg bg-white/80 flex items-center justify-center text-rose-600 shrink-0">
-                                        <AlertOctagon size={18} />
-                                    </div>
-                                    <div className="min-w-0">
-                                        <h4 className="text-md font-semibold text-rose-800 mb-1">Rejection reason</h4>
-                                        <p className="text-md font-medium text-rose-700/90 leading-relaxed">
-                                            {product.rejectionReason || 'No specific reason provided.'}
-                                        </p>
-                                    </div>
-                                </div>
+                                <AlertBanner variant="error" icon={AlertOctagon} title="Rejection reason">
+                                    {product.rejectionReason || 'No specific reason provided.'}
+                                </AlertBanner>
                             )}
 
                             {product.status === 'pending' &&
@@ -214,69 +211,58 @@ const PropertyDetails = () => {
                                     product.rejectionReason ||
                                     product.previousRejectionReason) &&
                                 product.updatedFields?.length > 0 && (
-                                <div className="rounded-lg border border-amber-100 bg-amber-50/80 p-4 flex gap-3">
-                                    <div className="w-9 h-9 rounded-lg bg-white/80 flex items-center justify-center text-amber-600 shrink-0">
-                                        <Edit3 size={18} />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <div className="flex flex-wrap items-center gap-2 mb-1">
-                                            <h4 className="text-md font-semibold text-amber-900">Vendor resubmitted after review</h4>
-                                            <span className="inline-flex rounded-full px-2 py-0.5 text-md font-medium bg-amber-100 text-amber-800">
-                                                Resubmitted
+                                <AlertBanner
+                                    variant="warning"
+                                    icon={Edit3}
+                                    title="Vendor resubmitted after review"
+                                    badge={
+                                        <span className="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">
+                                            Resubmitted
+                                        </span>
+                                    }
+                                >
+                                    <p className="mb-2">These fields changed since the last review:</p>
+                                    <div className="flex flex-wrap gap-1.5">
+                                        {product.updatedFields.map((field, idx) => (
+                                            <span
+                                                key={idx}
+                                                className="inline-flex rounded-lg border border-amber-100 bg-white/90 px-2.5 py-0.5 text-md font-semibold text-amber-800"
+                                            >
+                                                {field}
                                             </span>
-                                        </div>
-                                        <p className="text-md font-medium text-amber-800/90 leading-relaxed">
-                                            These fields were changed since the last approval or rejection:
-                                        </p>
-                                        <div className="flex flex-wrap gap-1.5 mt-2.5">
-                                            {product.updatedFields.map((field, idx) => (
-                                                <span
-                                                    key={idx}
-                                                    className="inline-flex rounded-full px-2.5 py-0.5 text-md font-medium bg-white/90 text-amber-800 border border-amber-100"
-                                                >
-                                                    {field}
-                                                </span>
-                                            ))}
-                                        </div>
+                                        ))}
                                     </div>
-                                </div>
+                                </AlertBanner>
                             )}
 
                             {product.scheduleOption === 'schedule' && product.scheduledDate && (
-                                <div className="rounded-lg border border-indigo-100 bg-indigo-50/80 p-4 flex gap-3">
-                                    <div className="w-9 h-9 rounded-lg bg-white/80 flex items-center justify-center text-indigo-600 shrink-0">
-                                        <Calendar size={18} />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <div className="flex flex-wrap items-center gap-2 mb-1">
-                                            <h4 className="text-md font-semibold text-indigo-900">Scheduled publication</h4>
-                                            {new Date(product.scheduledDate) > new Date() && (
-                                                <span className="inline-flex rounded-full px-2 py-0.5 text-md font-medium bg-indigo-100 text-indigo-800">
-                                                    Upcoming
-                                                </span>
-                                            )}
-                                        </div>
-                                        <p className="text-md font-medium text-indigo-800/90 leading-relaxed">
-                                            Publishes on{' '}
-                                            <span className="font-semibold text-indigo-900">
-                                                {formatScheduledDisplay(product.scheduledDate)}
+                                <AlertBanner
+                                    variant="info"
+                                    icon={Calendar}
+                                    title="Scheduled publication"
+                                    badge={
+                                        new Date(product.scheduledDate) > new Date() && (
+                                            <span className="inline-flex rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold text-indigo-800">
+                                                Upcoming
                                             </span>
-                                        </p>
-                                        {new Date(product.scheduledDate) > new Date() && (
-                                            <p className="text-md font-medium text-indigo-600/80 mt-1">
-                                                Hidden from the site until that time.
-                                            </p>
-                                        )}
-                                    </div>
-                                </div>
+                                        )
+                                    }
+                                >
+                                    Publishes on{' '}
+                                    <span className="font-bold">{formatScheduledDisplay(product.scheduledDate)}</span>
+                                    {new Date(product.scheduledDate) > new Date() && (
+                                        <span className="mt-1 block text-indigo-600/90">
+                                            Hidden from the site until that time.
+                                        </span>
+                                    )}
+                                </AlertBanner>
                             )}
                         </div>
 
-                        {/* Top Row Grid (Media & Identity) */}
-                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                            {/* Media Gallery (8/12) */}
+                        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                             <div className="lg:col-span-8">
-                                <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden p-2 group">
+                                <DetailPanel eyebrow="Media" title="Gallery & documents" bodyClass="p-3">
+                                    <div className="group">
                                     {/* Main Display Area */}
                                     <div className="relative h-[380px] rounded-xl overflow-hidden bg-slate-900 mb-3">
                                         {displayMedia.type === 'video' ? (
@@ -413,159 +399,103 @@ const PropertyDetails = () => {
                                             </span>
                                         </div>
                                     )}
-                                </div>
+                                    </div>
+                                </DetailPanel>
                             </div>
 
-                            {/* Property Details Card (4/12) */}
                             <div className="lg:col-span-4">
-                                <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden h-full">
-                                    <div className="bg-slate-50/50 px-5 py-4 border-b border-slate-100 flex justify-between items-center">
-                                        <h3 className="text-md font-bold uppercase tracking-widest text-slate-400">Property Details</h3>
-                                        {/* <div className="px-2 py-0.5 bg-emerald-500/10 text-emerald-600 rounded text-md font-bold uppercase tracking-wider">Live</div> */}
-                                    </div>
+                                <DetailPanel eyebrow="Overview" title="Key details" bodyClass="p-5 space-y-5">
+                                        <InfoField label="Project / society" value={product.projectName} />
 
-                                    <div className="p-5 space-y-6">
-                                        {/* Project Identity Section */}
-                                        <div className="space-y-1">
-                                            <p className="text-md font-semibold text-slate-500">Name of the Project / Society</p>
-                                            <h3 className="text-xl font-bold text-slate-900 leading-tight">{product.projectName || 'N/A'}</h3>
-                                        </div>
-
-                                        {/* Valuation Section */}
-                                        <div className="p-4 bg-slate-50 rounded-xl border border-slate-100/60 shadow-sm">
-                                            <p className="text-md font-bold text-primary uppercase tracking-widest mb-1.5">Status & Pricing</p>
-                                            <h2 className="text-2xl font-bold text-slate-900 leading-none mb-2">
+                                        <div className="rounded-xl border border-slate-200 bg-gradient-to-br from-[#F0F7F4] to-white p-4">
+                                            <p className="text-xs font-semibold uppercase tracking-wide text-primary">Pricing</p>
+                                            <h2 className="mt-1 text-2xl font-bold tabular-nums text-slate-900">
                                                 {product.financials?.totalPrice ? `₹${product.financials.totalPrice.toLocaleString()}` : 'N/A'}
                                             </h2>
-                                            <p className="text-md font-bold text-slate-400 mb-4">
+                                            <p className="mt-1 text-md font-semibold text-slate-500">
                                                 {product.financials?.pricePerSft ? `₹${product.financials.pricePerSft.toLocaleString()} / Sft` :
                                                     product.financials?.pricePerSqYard ? `₹${product.financials.pricePerSqYard.toLocaleString()} / SqYd` :
                                                         product.financials?.pricePerAcre ? `₹${product.financials.pricePerAcre.toLocaleString()} / Acre` :
-                                                            product.financials?.pricePerGunta ? `₹${product.financials.pricePerGunta.toLocaleString()} / Gunta` : 'Price On Request'}
+                                                            product.financials?.pricePerGunta ? `₹${product.financials.pricePerGunta.toLocaleString()} / Gunta` : 'Price on request'}
                                             </p>
-
-                                            <div className="grid grid-cols-3 gap-2">
-                                                {[
-                                                    { label: 'GST', value: product.financials?.gstStatus, visible: true },
-                                                    { label: 'Stamp Duty & Registration', value: product.financials?.stampDuty, visible: true },
-                                                    { label: 'Agent Brokerage', value: product.financials?.agentFee, visible: product.userId?.type === 'agent' },
-                                                ].map((fin, idx) => (
-                                                    <div
-                                                        key={idx}
-                                                        className={`${fin.visible ? 'block' : 'hidden'} text-center p-2 rounded-lg bg-white border border-slate-100 shadow-sm`}
-                                                    >
-                                                        <p className="text-[10px] font-semibold text-slate-500 leading-tight mb-1">
-                                                            {fin.label}
-                                                        </p>
-                                                        <p className="text-sm font-bold text-slate-800 truncate">
-                                                            {fin.value || 'N/A'}
-                                                        </p>
-                                                    </div>
-                                                ))}
+                                            <div className="mt-3 grid grid-cols-3 gap-2">
+                                                <StatPill label="GST" value={product.financials?.gstStatus} />
+                                                <StatPill label="Stamp duty" value={product.financials?.stampDuty} />
+                                                {product.userId?.type === 'agent' && (
+                                                    <StatPill label="Brokerage" value={product.financials?.agentFee} />
+                                                )}
                                             </div>
                                         </div>
 
                                         {developmentShare && (
-                                            <div className="p-4 bg-amber-50/80 rounded-xl border border-amber-200/80 shadow-sm">
-                                                <p className="text-md font-bold text-amber-700 uppercase tracking-widest mb-1">Development share</p>
-                                                <p className="text-md font-medium text-slate-500 mb-3">Builder &amp; owner revenue split</p>
-                                                <div className="grid grid-cols-2 gap-2">
-                                                    <div className="text-center p-2.5 rounded-lg bg-white border border-amber-100 shadow-sm">
-                                                        <p className="text-[10px] font-semibold text-slate-500 mb-1">Builder ratio</p>
-                                                        <p className="text-sm font-bold text-slate-900 tabular-nums">
-                                                            {formatDevelopmentRatio(developmentShare.builder) ?? '—'}
-                                                        </p>
-                                                    </div>
-                                                    <div className="text-center p-2.5 rounded-lg bg-white border border-amber-100 shadow-sm">
-                                                        <p className="text-[10px] font-semibold text-slate-500 mb-1">Owner ratio</p>
-                                                        <p className="text-sm font-bold text-slate-900 tabular-nums">
-                                                            {formatDevelopmentRatio(developmentShare.owner) ?? '—'}
-                                                        </p>
-                                                    </div>
+                                            <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4">
+                                                <p className="text-xs font-semibold uppercase tracking-wide text-amber-700">Development share</p>
+                                                <div className="mt-2 grid grid-cols-2 gap-2">
+                                                    <StatPill label="Builder" value={formatDevelopmentRatio(developmentShare.builder)} />
+                                                    <StatPill label="Owner" value={formatDevelopmentRatio(developmentShare.owner)} />
                                                 </div>
-                                                <p className="mt-2.5 text-md font-semibold text-emerald-700 text-center">
+                                                <p className="mt-2 text-center text-md font-bold text-emerald-700">
                                                     Total: {developmentShare.total}%
                                                 </p>
                                             </div>
                                         )}
 
-                                        {/* Identity & Location */}
-                                        <div className="pt-2 grid grid-cols-2 gap-y-4 gap-x-4">
-                                            <div className="space-y-1 pr-2">
-                                                <p className="text-md font-semibold text-slate-500">Posted As</p>
-                                                <p className="text-md font-bold text-slate-900 leading-relaxed capitalize">{product.postingAs || 'Owner'}</p>
-                                            </div>
-                                            <div className="space-y-1">
-                                                <p className="text-md font-semibold text-slate-500">Property Type</p>
-                                                <p className="text-md font-bold text-slate-900 leading-relaxed capitalize">{product.propertyType?.name}</p>
-                                            </div>
-                                            <div className="space-y-1">
-                                                <p className="text-md font-semibold text-slate-500">Locality</p>
-                                                <p className="text-md font-bold text-slate-900 truncate">{product.address?.city || 'N/A'}</p>
-                                            </div>
-                                            <div className="col-span-2 space-y-1">
-                                                <p className="text-md font-semibold text-slate-500">Full Address</p>
-                                                <div className="flex gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-100 mt-1">
-                                                    <MapPin size={14} className="text-slate-400 shrink-0 mt-0.5" />
-                                                    <p className="text-md font-bold text-slate-700 leading-relaxed">{product.address?.addressLine1}</p>
-                                                </div>
+                                        <div className="grid grid-cols-2 gap-4">
+                                            <InfoField label="Posted as" value={product.postingAs || 'Owner'} className="capitalize" />
+                                            <InfoField label="Property type" value={product.propertyType?.name} className="capitalize" />
+                                            <InfoField label="Locality" value={product.address?.city} />
+                                        </div>
+
+                                        <div>
+                                            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Full address</p>
+                                            <div className="mt-1.5 flex gap-2 rounded-xl border border-slate-200 bg-slate-50/80 p-3">
+                                                <MapPin size={15} className="mt-0.5 shrink-0 text-primary" strokeWidth={1.75} />
+                                                <p className="text-md font-semibold leading-relaxed text-slate-700">
+                                                    {product.address?.addressLine1 || '—'}
+                                                </p>
                                             </div>
                                         </div>
-                                    </div>
-                                </div>
+                                </DetailPanel>
                             </div>
                         </div>
                     </div>
 
-                    {/* Linear Layout Below */}
-                    <div className="space-y-6 pb-20">
-
-                        {/* Property Dossier */}
-                        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-                            <div className="p-6">
-                                {/* Description Section */}
-                                <div className="mb-8">
-                                    <h4 className="text-md font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2">
-                                        <Info size={14} className="text-primary" /> Property Description
-                                    </h4>
-                                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 text-slate-600 text-md leading-relaxed font-medium italic">
-                                        &quot;This stunning {product.propertyType?.name} is listed as a {product.status} asset. Located in {product.address?.addressLine1 || 'the city'}, it offers a perfect blend of luxury and convenience. The property features modern architecture with premium finishes throughout.&quot;
-                                    </div>
+                    <div className="space-y-6">
+                        <DetailPanel eyebrow="Dossier" title="Property information" bodyClass="p-6">
+                                <SectionTitle icon={Info}>Description</SectionTitle>
+                                <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 text-md font-medium italic leading-relaxed text-slate-600">
+                                    &quot;This stunning {product.propertyType?.name} is listed as a {product.status} asset. Located in {product.address?.addressLine1 || 'the city'}, it offers a blend of luxury and convenience with modern architecture and premium finishes.&quot;
                                 </div>
 
                                 {developmentShare && (
-                                    <div className="mt-8 p-5 rounded-xl border border-amber-200 bg-amber-50/50">
-                                        <p className="text-md font-bold text-amber-700 uppercase tracking-widest mb-1">Development share</p>
-                                        <h4 className="text-md font-bold text-slate-900 mb-2">Builder &amp; owner revenue split</h4>
-                                        <p className="text-md font-medium text-slate-500 mb-4">
-                                            Revenue-sharing arrangement for this Land for Development listing.
+                                    <div className="mt-8 rounded-xl border border-amber-200 bg-amber-50/50 p-5">
+                                        <SectionTitle icon={Layout}>Development share</SectionTitle>
+                                        <p className="mb-4 text-md font-medium text-slate-500">
+                                            Revenue-sharing arrangement for this land-for-development listing.
                                         </p>
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-md">
-                                            <div className="rounded-xl border border-slate-100 bg-white p-4 shadow-sm">
-                                                <span className="text-md font-semibold text-slate-500 block mb-1">Builder ratio</span>
-                                                <strong className="text-2xl font-bold text-slate-900 tabular-nums">
+                                        <div className="grid max-w-md grid-cols-1 gap-4 sm:grid-cols-2">
+                                            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                                                <span className="text-md font-semibold text-slate-500">Builder ratio</span>
+                                                <strong className="mt-1 block text-2xl font-bold tabular-nums text-slate-900">
                                                     {formatDevelopmentRatio(developmentShare.builder) ?? '—'}
                                                 </strong>
                                             </div>
-                                            <div className="rounded-xl border border-slate-100 bg-white p-4 shadow-sm">
-                                                <span className="text-md font-semibold text-slate-500 block mb-1">Owner ratio</span>
-                                                <strong className="text-2xl font-bold text-slate-900 tabular-nums">
+                                            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                                                <span className="text-md font-semibold text-slate-500">Owner ratio</span>
+                                                <strong className="mt-1 block text-2xl font-bold tabular-nums text-slate-900">
                                                     {formatDevelopmentRatio(developmentShare.owner) ?? '—'}
                                                 </strong>
                                             </div>
                                         </div>
-                                        <p className="mt-3 text-md font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 inline-flex px-3 py-1 rounded-full">
+                                        <p className="mt-3 inline-flex rounded-lg border border-emerald-100 bg-emerald-50 px-3 py-1 text-md font-bold text-emerald-700">
                                             Total: {developmentShare.total}%
                                         </p>
                                     </div>
                                 )}
 
-                                {/* Technical Grid */}
-                                <div className="pt-8 border-t border-slate-100">
-                                    <h4 className="text-md font-bold text-slate-900 uppercase tracking-wider mb-5 flex items-center gap-2">
-                                        <Layout size={14} className="text-primary" /> Technical Specifications
-                                    </h4>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                                <div className="mt-8 border-t border-slate-100 pt-8">
+                                    <SectionTitle icon={Layout}>Technical specifications</SectionTitle>
+                                    <div className="grid grid-cols-1 gap-x-8 md:grid-cols-2">
                                         {(() => {
                                             const specs = product.specifications || {};
                                             const areaUnit = specs.totalAreaUnit || specs.plotAreaUnit || 'Sft';
@@ -598,23 +528,17 @@ const PropertyDetails = () => {
                                             { label: 'Listed On', value: new Date(product.createdAt).toLocaleDateString() },
                                         ];
                                         })().filter(attr => attr.value && attr.value !== 'N/A').map((attr, idx) => (
-                                            <div key={idx} className="flex justify-between items-center py-2.5 border-b border-slate-50 group hover:border-primary/20 transition-all">
-                                                <span className="text-md font-semibold text-slate-500">{attr.label}</span>
-                                                <span className="text-md font-bold text-slate-900 group-hover:text-primary transition-all capitalize">{attr.value}</span>
-                                            </div>
+                                            <SpecRow key={idx} label={attr.label} value={attr.value} />
                                         ))}
                                     </div>
                                 </div>
 
-                                {/* Amenities */}
                                 {product.amenities?.length > 0 && (
-                                    <div className="mt-8 pt-8 border-t border-slate-100">
-                                        <h4 className="text-md font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2">
-                                            <CheckCircle size={14} className="text-primary" /> Premium Amenities
-                                        </h4>
+                                    <div className="mt-8 border-t border-slate-100 pt-8">
+                                        <SectionTitle icon={CheckCircle}>Amenities</SectionTitle>
                                         <div className="flex flex-wrap gap-2">
                                             {(product.amenities || []).map(a => (
-                                                <span key={a} className="px-3 py-1.5 rounded-lg text-md font-bold text-slate-600 bg-slate-50 border border-slate-200 capitalize">
+                                                <span key={a} className="rounded-lg border border-slate-200 bg-[#F0F7F4] px-3 py-1.5 text-md font-semibold capitalize text-primary">
                                                     {a}
                                                 </span>
                                             ))}
@@ -622,46 +546,38 @@ const PropertyDetails = () => {
                                     </div>
                                 )}
 
-                                {/* Departments / Contacts */}
-                                <div className="pt-6 ">
-                                    <h4 className="flex items-center gap-2 text-md font-bold text-slate-400 uppercase tracking-widest mb-4">
-                                        <Activity size={14} className="text-primary" />
-                                        Department Contacts
-                                    </h4>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        <div className="p-4 rounded-xl bg-slate-50/50 border border-slate-100">
-                                            <p className="text-md font-bold text-primary uppercase tracking-wider mb-2">Sales Department</p>
-                                            <p className="text-md font-bold text-slate-900 mb-1">{product.salesDept?.fullName || 'N/A'}</p>
-                                            <p className="text-md font-medium text-slate-500 mb-1">{product.salesDept?.contactNumber}</p>
+                                <div className="mt-8 border-t border-slate-100 pt-8">
+                                    <SectionTitle icon={Activity}>Department contacts</SectionTitle>
+                                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                        <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+                                            <p className="text-xs font-bold uppercase tracking-wide text-primary">Sales department</p>
+                                            <p className="mt-2 text-md font-bold text-slate-900">{product.salesDept?.fullName || 'N/A'}</p>
+                                            <p className="text-md font-medium text-slate-500">{product.salesDept?.contactNumber}</p>
                                             <p className="text-md font-medium text-slate-500">{product.salesDept?.email}</p>
                                         </div>
-                                        <div className="p-4 rounded-xl bg-slate-50/50 border border-slate-100">
-                                            <p className="text-md font-bold text-amber-600 uppercase tracking-wider mb-2">Loan Department</p>
-                                            <p className="text-md font-bold text-slate-900 mb-1">{product.loanDept?.fullName || 'N/A'}</p>
-                                            <p className="text-md font-medium text-slate-500 mb-1">{product.loanDept?.contactNumber}</p>
+                                        <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+                                            <p className="text-xs font-bold uppercase tracking-wide text-amber-600">Loan department</p>
+                                            <p className="mt-2 text-md font-bold text-slate-900">{product.loanDept?.fullName || 'N/A'}</p>
+                                            <p className="text-md font-medium text-slate-500">{product.loanDept?.contactNumber}</p>
                                             <p className="text-md font-medium text-slate-500">{product.loanDept?.email}</p>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
+                        </DetailPanel>
 
 
 
-                        {/* Legal & Verification Card */}
-                        <div className="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
-                            <div className="px-6 py-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
-                                <h3 className="text-md font-semibold text-slate-900 flex items-center gap-2">
-                                    <Shield size={16} className="text-slate-400" />
-                                    Legal verification documents
-                                </h3>
-                                <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-md font-medium bg-emerald-50 text-emerald-700">
+                        <DetailPanel
+                            eyebrow="Compliance"
+                            title="Legal verification documents"
+                            action={
+                                <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
                                     <CheckCircle size={12} />
-                                    Documents on file
+                                    On file
                                 </span>
-                            </div>
-
-                            <div className="p-6 space-y-6">
+                            }
+                            bodyClass="p-6 space-y-6"
+                        >
                                 <div>
                                     <p className="text-md font-medium text-slate-500 mb-4">Legal counsel</p>
 
@@ -799,21 +715,19 @@ const PropertyDetails = () => {
                                         })}
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                        <div className="flex flex-col lg:flex-row gap-4">
-                            <div className="flex-1 bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-                                <div className="px-6 py-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
-                                    <h3 className="text-md font-semibold text-slate-900 flex items-center gap-2">
-                                        <Users size={16} className="text-slate-400" />
-                                        Property owner
-                                    </h3>
-                                    <span className="inline-flex rounded-full px-2.5 py-0.5 text-md font-medium bg-primary/10 text-primary">
+                        </DetailPanel>
+
+                        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                            <DetailPanel
+                                eyebrow="Seller"
+                                title="Property owner"
+                                action={
+                                    <span className="rounded-lg border border-primary/20 bg-[#F0F7F4] px-2.5 py-1 text-xs font-bold text-primary">
                                         Verified seller
                                     </span>
-                                </div>
-
-                                <div className="p-6 flex flex-col gap-4">
+                                }
+                                bodyClass="p-6"
+                            >
                                     <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                                         <div className="relative shrink-0">
                                             <div className="h-16 w-16 rounded-xl bg-primary/90 text-white flex items-center justify-center text-lg font-semibold overflow-hidden ring-2 ring-slate-100">
@@ -851,23 +765,15 @@ const PropertyDetails = () => {
                                     </div>
                                     <button
                                         type="button"
-                                        className="btn-page-action w-full sm:w-auto sm:ml-auto font-semibold gap-2"
+                                        className={`${apBtnAction} w-full sm:ml-auto sm:w-auto`}
                                         onClick={() => navigate(`/customers/details/${product.userId?._id}`)}
                                     >
                                         <MessageSquare size={14} />
                                         View profile
                                     </button>
-                                </div>
-                            </div>
+                            </DetailPanel>
 
-                            <div className="flex-1 bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-                                <div className="px-6 py-4 border-b border-slate-100">
-                                    <h3 className="text-md font-semibold text-slate-900 flex items-center gap-2">
-                                        <Activity size={16} className="text-slate-400" />
-                                        Listing overview
-                                    </h3>
-                                </div>
-                                <div className="p-6">
+                            <DetailPanel eyebrow="Listing" title="Overview" bodyClass="p-6">
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                                         <div className="space-y-5">
                                             <div className="flex gap-3">
@@ -891,8 +797,7 @@ const PropertyDetails = () => {
                                                     <p className="text-md font-medium text-slate-500 mb-1.5">Profile completion</p>
                                                     <div className="flex items-center gap-2">
                                                         <div className="flex-1 h-1.5 max-w-[8rem] bg-slate-100 rounded-full overflow-hidden">
-                                                            <div
-                                                                className="h-full bg-amber-500/80 rounded-full transition-all duration-500"
+                                                            <div className="h-full rounded-full bg-gradient-to-r from-primary to-[#C5A880] transition-all duration-500"
                                                                 style={{ width: `${product.completionPercentage || 0}%` }}
                                                             />
                                                         </div>
@@ -919,8 +824,7 @@ const PropertyDetails = () => {
                                             </div>
                                         </div>
                                     </div>
-                                </div>
-                            </div>
+                            </DetailPanel>
                         </div>
                     </div>
                 </>
@@ -1022,12 +926,11 @@ const PropertyDetails = () => {
                     )}
 
                     <div className="grid grid-cols-2 gap-3">
-                        <button
-                            onClick={() => setStatusConfirm(null)}
-                            className="px-6 py-3.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-all">
+                        <button type="button" onClick={() => setStatusConfirm(null)} className={apBtnSecondary}>
                             Cancel
                         </button>
                         <button
+                            type="button"
                             onClick={() => {
                                 toast.promise(
                                     dispatch(updateProperty({
@@ -1036,15 +939,20 @@ const PropertyDetails = () => {
                                         rejectionReason: statusConfirm.reason
                                     })).unwrap(),
                                     {
-                                        loading: 'Updating asset registry...',
-                                        success: `Asset ${statusConfirm.type.charAt(0).toUpperCase() + statusConfirm.type.slice(1)} Successfully`,
-                                        error: 'Failed to update asset status'
+                                        loading: 'Updating listing…',
+                                        success: `Property ${statusConfirm.type} successfully`,
+                                        error: 'Failed to update status'
                                     }
                                 );
                                 setStatusConfirm(null);
                             }}
                             disabled={statusConfirm?.type === 'rejected' && !statusConfirm.reason?.trim()}
-                            className={`px-6 py-3.5 rounded-xl text-sm font-semibold text-white shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:active:scale-100 ${statusConfirm?.type === 'verified' ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-200' : 'bg-rose-600 hover:bg-rose-700 shadow-rose-200'}`}>
+                            className={`${apBtnAction} disabled:opacity-50 ${
+                                statusConfirm?.type === 'verified'
+                                    ? 'bg-emerald-600 hover:bg-emerald-700'
+                                    : 'bg-rose-600 hover:bg-rose-700'
+                            }`}
+                        >
                             {statusConfirm?.type === 'verified' ? 'Yes, verify listing' : 'Confirm rejection'}
                         </button>
                     </div>
@@ -1120,13 +1028,11 @@ const PropertyDetails = () => {
                     )}
 
                     <div className="grid grid-cols-2 gap-3">
-                        <button
-                            onClick={() => setApproveModal(null)}
-                            className="px-6 py-3.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-all"
-                        >
+                        <button type="button" onClick={() => setApproveModal(null)} className={apBtnSecondary}>
                             Cancel
                         </button>
                         <button
+                            type="button"
                             onClick={() => {
                                 // if (!approveModal?.youtubeUrl?.trim()) {
                                 //     toast.error('YouTube URL is required for approval');
@@ -1173,7 +1079,7 @@ const PropertyDetails = () => {
                                 setApproveModal(null);
                             }}
                             // disabled={!approveModal?.youtubeUrl?.trim()}
-                            className="px-6 py-3.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-200 disabled:opacity-50 disabled:active:scale-100"
+                            className={`${apBtnAction} bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50`}
                         >
                             Confirm approval
                         </button>
